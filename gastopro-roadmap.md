@@ -662,6 +662,20 @@ Origen: el usuario quiere elegir en qué moneda es cada gasto (e ingreso). **Reg
 - ⬜ **US O.4.1**: Como usuario, quiero una pantalla de ingreso con el botón de Google y cerrar sesión.
   - AC: rutas protegidas; un `HttpInterceptor` adjunta las credenciales y maneja el 401 (acá el interceptor sí tiene sentido: es global y no necesita contexto de formulario); el nombre y el avatar del usuario aparecen en la topbar (se cruza con la US B.3.6).
 
+### Feature O.5 — Cuentas propias (email y contraseña) y unión con Google *(agregada 2026-11-22, pedida por el usuario)*
+**Decisión (2026-11-22):** primero el login con Google (O.2/O.4) y después las cuentas propias, con **unión** entre las dos formas de entrar y **código compartido** entre ellas. Se hace después del aislamiento (O.3) y del login con Google, para no agrandar la parte más riesgosa. **Pendiente de decidir:** si entra en Alpha 1.0 o después (si queda afuera, los probadores de la alfa necesitan cuenta de Google).
+- **Diseño de código compartido:** cada forma de entrar solo **verifica la identidad** y devuelve el usuario (Google: verifica el ID token; cuenta propia: verifica email y contraseña). Todo lo demás es común: crear o buscar el `User` (con su "Cash" en la misma transacción), abrir la sesión (cookie con ID aleatorio, hash en la base), el guard, `@CurrentUser()`, `GET /auth/me`, logout y el límite de intentos. Las sesiones y el aislamiento no dependen de cómo entró el usuario.
+- **Schema:** el modelo de O.1 ya es compatible (`sub` opcional y único, email único). Se agrega en una migración chica: `passwordHash` opcional y `emailVerifiedAt` opcional en `User`, más una tabla de tokens de un solo uso (verificación de email y recuperación de contraseña) guardados como hash, con vencimiento.
+- ⬜ **US O.5.1**: Como usuario, quiero crear una cuenta con email y contraseña.
+  - AC: contraseña con hash `argon2id` (o `bcrypt`), nunca en claro; mínimo 12 caracteres, sin reglas de composición (guía NIST); la cuenta no se puede usar hasta verificar el email (link con token de un solo uso). Mensajes que no revelan si un email ya está registrado.
+  - Requiere un servicio para mandar emails (por ejemplo Resend, plan gratuito; verificar límites vigentes) e idealmente un dominio propio.
+- ⬜ **US O.5.2**: Como usuario, quiero iniciar sesión con email y contraseña.
+  - AC: límite de intentos por IP y por cuenta; mensaje único "email o contraseña incorrectos"; misma sesión que con Google.
+- ⬜ **US O.5.3**: Como usuario, quiero recuperar mi contraseña si la olvido.
+  - AC: link por email con token de un solo uso que vence en ~30 min; al cambiarla se cierran todas las sesiones del usuario; respuesta idéntica exista o no la cuenta.
+- ⬜ **US O.5.4**: Como usuario, quiero que mi cuenta propia y mi entrada con Google sean la misma cuenta si uso el mismo email.
+  - AC: se unen **solo si los dos emails están verificados** (Google con `email_verified`, la propia con `emailVerifiedAt`). Evita el "secuestro previo": alguien registra una cuenta con un email ajeno sin verificarlo y después se queda con el acceso cuando el dueño real entra con Google. Si la cuenta propia no está verificada, al entrar con Google se descarta su contraseña.
+
 ---
 
 ## Decisiones diferidas (revisitar después de Alpha 1.0) *(2026-10-20)*

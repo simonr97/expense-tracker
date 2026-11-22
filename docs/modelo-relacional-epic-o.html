@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modelo relacional GastoPro</title>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --header: #eef2f8;
+    --border: #d5dce6;
+    --text: #1d2433;
+    --muted: #5d6779;
+    --line: #8a94a6;
+    --user: #6d4ad6;
+    --user-soft: #efe9ff;
+    --pk: #b7791f;
+    --fk: #2f6fd6;
+    --uq: #2f855a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12151c;
+      --surface: #1b2029;
+      --header: #232a35;
+      --border: #333c4a;
+      --text: #e6e9ef;
+      --muted: #9aa3b2;
+      --line: #6f7a8c;
+      --user: #a58bff;
+      --user-soft: #2a2347;
+      --pk: #e2b04a;
+      --fk: #6fa3ff;
+      --uq: #5fc38d;
+    }
+  }
+  body {
+    margin: 0;
+    padding: 24px 16px 40px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+  }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.sub { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .canvas {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow-x: auto;
+  }
+  #er { display: block; min-width: 1160px; }
+  .legend svg { flex-shrink: 0; }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 8px 22px;
+    margin-top: 14px; font-size: 13px; color: var(--muted);
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .notes { margin-top: 18px; font-size: 14px; line-height: 1.55; }
+  .notes li { margin-bottom: 6px; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Modelo relacional — después de la Fase 1 (Epic O)</h1>
+  <p class="sub">Cada tabla suma <code>userId</code> (opcional en la Fase 1, obligatorio en la Fase 3). <code>User</code> no guarda ningún <code>…Id</code>: solo las listas inversas.</p>
+
+  <div class="canvas"><svg id="er" viewBox="0 0 1160 960" role="img" aria-labelledby="er-title">
+    <title id="er-title">Diagrama entidad-relación de GastoPro con la tabla User</title>
+  </svg></div>
+
+  <div class="legend">
+    <span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--user)" stroke-width="2.5"/></svg>Relación nueva con User (1 → N)</span>
+    <span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--line)" stroke-width="2"/></svg>Relación existente (1 → N)</span>
+    <span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 4"/></svg>Relación opcional (<code>accountId</code>)</span>
+    <span><b style="color:var(--pk)">PK</b> clave primaria</span>
+    <span><b style="color:var(--fk)">FK</b> clave foránea</span>
+    <span><b style="color:var(--uq)">UQ</b> único</span>
+  </div>
+
+  <ul class="notes">
+    <li><b>La columna que apunta va del lado "muchos":</b> cada gasto guarda su <code>userId</code>, igual que hoy guarda su <code>categoryId</code>.</li>
+    <li><b>Fase 1:</b> <code>userId</code> opcional y <code>onDelete: Cascade</code> (borrar un usuario borra sus datos). <code>@@index([userId])</code> en <code>Expense</code> e <code>Income</code>.</li>
+    <li><b>Simplificado:</b> todas las tablas tienen <code>createdAt</code> y <code>updatedAt</code>; solo se muestran en <code>User</code> para que el diagrama se lea mejor. Los campos de relación de Prisma (<code>user</code>, <code>category</code>, <code>expenses</code>…) no aparecen porque no son columnas de la base.</li>
+    <li><b>Fase 3:</b> <code>userId</code> obligatorio y la unicidad de <code>name</code> pasa de global a <code>(userId, name)</code> en Account, Category, Merchant y PaymentMethod.</li>
+  </ul>
+</div>
+
+<script>
+  const ROW = 22, HEAD = 36, PAD = 10;
+
+  // [name, type, badges, isNew]
+  const tables = {
+    User: { x: 440, y: 24, w: 280, user: true, fields: [
+      ['id', 'uuid', 'PK'], ['sub', 'string?', 'UQ'], ['email', 'citext', 'UQ'],
+      ['name', 'string?'], ['picture', 'string? (URL)'], ['plan', 'Plan · FREE'],
+      ['createdAt', 'datetime'], ['updatedAt', 'datetime'] ] },
+    Category: { x: 100, y: 330, w: 210, fields: [
+      ['id', 'uuid', 'PK'], ['name', 'citext', 'UQ'], ['color', 'string'], ['icon', 'string'],
+      ['userId', 'uuid?', 'FK', true] ] },
+    Merchant: { x: 350, y: 330, w: 210, fields: [
+      ['id', 'uuid', 'PK'], ['name', 'citext', 'UQ'], ['userId', 'uuid?', 'FK', true] ] },
+    PaymentMethod: { x: 600, y: 330, w: 210, fields: [
+      ['id', 'uuid', 'PK'], ['name', 'citext', 'UQ'], ['isSystem', 'boolean'],
+      ['userId', 'uuid?', 'FK', true] ] },
+    Account: { x: 850, y: 330, w: 210, fields: [
+      ['id', 'uuid', 'PK'], ['name', 'citext', 'UQ'], ['userId', 'uuid?', 'FK', true] ] },
+    Expense: { x: 250, y: 600, w: 310, fields: [
+      ['id', 'uuid', 'PK'], ['description', 'string'], ['amount', 'decimal(10,2)'],
+      ['notes', 'string?'], ['status', 'ExpenseStatus'], ['currency', 'Currency'], ['date', 'datetime'],
+      ['userId', 'uuid?', 'FK', true], ['categoryId', 'uuid', 'FK'], ['accountId', 'uuid?', 'FK'],
+      ['merchantId', 'uuid', 'FK'], ['paymentMethodId', 'uuid', 'FK'] ] },
+    Income: { x: 760, y: 600, w: 250, fields: [
+      ['id', 'uuid', 'PK'], ['description', 'string'], ['amount', 'decimal(10,2)'],
+      ['currency', 'Currency'], ['date', 'datetime'],
+      ['userId', 'uuid?', 'FK', true], ['accountId', 'uuid?', 'FK'] ] },
+  };
+
+  // [points, kind, labels: [x,y,text]]  kind: user | rel | opt
+  const links = [
+    // User → lookup tables through a bus
+    [[[580,248],[580,290]], 'user'],
+    [[[205,290],[955,290]], 'user'],
+    [[[205,290],[205,330]], 'user', [[213,322,'N']]],
+    [[[455,290],[455,330]], 'user', [[463,322,'N']]],
+    [[[705,290],[705,330]], 'user', [[713,322,'N']]],
+    [[[955,290],[955,330]], 'user', [[963,322,'N']]],
+    // User → Expense (left side) and → Income (right side)
+    [[[440,140],[40,140],[40,760],[250,760]], 'user', [[424,134,'1'],[236,754,'N']]],
+    [[[720,140],[1120,140],[1120,700],[1010,700]], 'user', [[728,134,'1'],[1018,694,'N']]],
+    // Existing relations
+    [[[205,488],[205,560],[300,560],[300,600]], 'rel', [[213,502,'1'],[308,592,'N']]],
+    [[[455,444],[455,540],[405,540],[405,600]], 'rel', [[463,458,'1'],[413,592,'N']]],
+    [[[705,466],[705,520],[510,520],[510,600]], 'rel', [[713,480,'1'],[518,592,'N']]],
+    [[[985,444],[985,600]], 'opt', [[993,458,'1'],[993,592,'N']]],
+    [[[880,444],[880,575],[590,575],[590,700],[560,700]], 'opt', [[888,458,'1'],[566,694,'N']]],
+  ];
+
+  const svg = document.getElementById('er');
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, parent = svg) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    parent.appendChild(n);
+    return n;
+  };
+  const text = (x, y, s, attrs = {}, parent) => {
+    const t = el('text', { x, y, 'font-size': 13, fill: 'var(--text)', ...attrs }, parent);
+    t.textContent = s;
+    return t;
+  };
+
+  // Lines first, so boxes are drawn on top
+  for (const [pts, kind, labels = []] of links) {
+    el('polyline', {
+      points: pts.map(p => p.join(',')).join(' '),
+      fill: 'none',
+      stroke: kind === 'user' ? 'var(--user)' : 'var(--line)',
+      'stroke-width': kind === 'user' ? 2.5 : 2,
+      'stroke-dasharray': kind === 'opt' ? '6 4' : 'none',
+      'stroke-linejoin': 'round',
+    });
+    for (const [lx, ly, s] of labels) {
+      text(lx, ly, s, { 'font-size': 12, 'font-weight': 700,
+        fill: kind === 'user' ? 'var(--user)' : 'var(--muted)' });
+    }
+  }
+
+  const badgeColor = { PK: 'var(--pk)', FK: 'var(--fk)', UQ: 'var(--uq)' };
+
+  for (const [name, t] of Object.entries(tables)) {
+    const h = HEAD + t.fields.length * ROW + PAD;
+    const g = el('g', {});
+    el('rect', { x: t.x, y: t.y, width: t.w, height: h, rx: 10,
+      fill: 'var(--surface)', stroke: t.user ? 'var(--user)' : 'var(--border)',
+      'stroke-width': t.user ? 2 : 1.2 }, g);
+    el('path', { d: `M${t.x} ${t.y + HEAD} V${t.y + 10} Q${t.x} ${t.y} ${t.x + 10} ${t.y}
+      H${t.x + t.w - 10} Q${t.x + t.w} ${t.y} ${t.x + t.w} ${t.y + 10} V${t.y + HEAD} Z`,
+      fill: t.user ? 'var(--user-soft)' : 'var(--header)' }, g);
+    text(t.x + 12, t.y + 23, name, { 'font-size': 15, 'font-weight': 700,
+      fill: t.user ? 'var(--user)' : 'var(--text)' }, g);
+    if (t.user) text(t.x + t.w - 12, t.y + 23, 'NUEVA', { 'font-size': 11, 'font-weight': 700,
+      fill: 'var(--user)', 'text-anchor': 'end' }, g);
+
+    t.fields.forEach(([fname, type, badge, isNew], i) => {
+      const y = t.y + HEAD + i * ROW + 16;
+      if (isNew) el('rect', { x: t.x + 1.5, y: y - 15, width: t.w - 3, height: ROW,
+        fill: 'var(--user-soft)' }, g);
+      if (badge) text(t.x + 12, y, badge, { 'font-size': 10.5, 'font-weight': 700,
+        fill: badgeColor[badge] }, g);
+      text(t.x + 40, y, fname, { 'font-weight': isNew ? 700 : 500,
+        fill: isNew ? 'var(--user)' : 'var(--text)' }, g);
+      text(t.x + t.w - 12, y, type, { 'font-size': 12, fill: 'var(--muted)',
+        'text-anchor': 'end' }, g);
+    });
+  }
+</script>
+</body>
+</html>

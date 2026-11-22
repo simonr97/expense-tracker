@@ -23,6 +23,11 @@ enum Currency {
   USD
 }
 
+enum Plan {
+  FREE
+  PRO
+}
+
 
 
 model Category {
@@ -32,7 +37,10 @@ model Category {
   icon String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  expense Expense[]
+  expenses Expense[]
+
+  userId String?
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Account {
@@ -40,8 +48,11 @@ model Account {
   name String @db.Citext @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  expense Expense[]
-  income Income[]
+  expenses Expense[]
+  incomes Income[]
+
+  userId String?
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Merchant {
@@ -49,7 +60,10 @@ model Merchant {
   name String @db.Citext @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  expense Expense[]
+  expenses Expense[]
+
+  userId String?
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Income {
@@ -63,6 +77,10 @@ model Income {
 
   accountId String?
   account Account? @relation(fields: [accountId], references: [id])
+
+  userId String?
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
 }
 
 model PaymentMethod {
@@ -71,7 +89,10 @@ model PaymentMethod {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   isSystem Boolean @default(false)
-  expense Expense[]
+  expenses Expense[]
+
+  userId String?
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Expense {
@@ -96,4 +117,25 @@ model Expense {
 
   paymentMethodId String
   paymentMethod PaymentMethod @relation(fields: [paymentMethodId], references: [id])
+
+  userId String?
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+}
+
+model User {
+  id String @id @default(uuid())
+  sub String? @unique
+  email String @db.Citext @unique
+  picture String? 
+  name String?
+  plan Plan @default(FREE)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  expenses Expense[]
+  incomes Income[]
+  categories Category[]
+  merchants Merchant[]
+  accounts Account[]
+  paymentMethods PaymentMethod[]
 }
