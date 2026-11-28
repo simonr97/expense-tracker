@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { ICellRendererParams } from 'ag-grid-community';
 
 import { StatusBadgeCellRenderer } from './status-badge-cell-renderer';
 
@@ -13,6 +14,8 @@ describe('StatusBadgeCellRenderer', () => {
 
     fixture = TestBed.createComponent(StatusBadgeCellRenderer);
     component = fixture.componentInstance;
+    // AG Grid calls agInit with the row before rendering; the test does the same.
+    component.agInit({ data: { status: 'Completed' } } as ICellRendererParams);
     await fixture.whenStable();
   });
 

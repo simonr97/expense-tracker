@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# A new push to the same PR cancels the run still in progress for the previous commit.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Least privilege: the workflow only needs to read the code.
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API (lint, build, test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      # Reads the pnpm version from "packageManager" in the root package.json.
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      # --frozen-lockfile: fail instead of changing the lockfile, so CI tests exactly what was committed.
+      # The API postinstall runs `prisma generate` (it doesn't need a database).
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm --filter api lint:check
+
+      - name: Build
+        run: pnpm --filter api build
+
+      # Unit tests only: e2e and Playwright tests need a real database and are not run here.
+      - name: Test
+        run: pnpm --filter api test
+
+  web:
+    name: Web (lint, build, test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # lint:check caps warnings (--max-warnings) so no new ones get in while the existing ones are fixed.
+      - name: Lint
+        run: pnpm --filter web lint:check
+
+      - name: Build
+        run: pnpm --filter web build
+
+      - name: Test
+        run: pnpm --filter web test --watch=false
