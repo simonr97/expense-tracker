@@ -13,6 +13,9 @@ describe('IconRenderer', () => {
 
     fixture = TestBed.createComponent(IconRenderer);
     component = fixture.componentInstance;
+    // Required inputs must have a value before the first render.
+    fixture.componentRef.setInput('iconName', 'wallet');
+    fixture.componentRef.setInput('iconColor', 'currentColor');
     await fixture.whenStable();
   });
 
