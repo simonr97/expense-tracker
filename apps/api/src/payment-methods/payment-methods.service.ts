@@ -6,15 +6,23 @@ import { CreatePaymentMethodDTO } from './dto/create-payment-method-dto';
 export class PaymentMethodsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async createPaymentMethod(paymentMethod: CreatePaymentMethodDTO) {
+  async createPaymentMethod(
+    paymentMethod: CreatePaymentMethodDTO,
+    userId: string,
+  ) {
     const paymentMethodCreation = await this.prisma.paymentMethod.create({
-      data: { ...paymentMethod },
+      data: {
+        name: paymentMethod.name,
+        userId: userId,
+      },
     });
     return paymentMethodCreation;
   }
 
-  async getPaymentMethods() {
-    const paymentMethods = this.prisma.paymentMethod.findMany();
+  async getPaymentMethods(userId: string) {
+    const paymentMethods = this.prisma.paymentMethod.findMany({
+      where: { userId },
+    });
     return paymentMethods;
   }
 }
