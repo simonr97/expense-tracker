@@ -6,20 +6,15 @@ import { CreateAccountDTO } from './dto/create-account-dto';
 export class AccountsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async createAccount(account: CreateAccountDTO, userId: string) {
+  async createAccount(account: CreateAccountDTO) {
     const accountCreation = await this.prisma.account.create({
-      data: {
-        name: account.name,
-        userId: userId,
-      },
+      data: { ...account },
     });
     return accountCreation;
   }
 
-  async getAccounts(userId: string) {
-    const accounts = await this.prisma.account.findMany({
-      where: { userId },
-    });
+  async getAccounts() {
+    const accounts = await this.prisma.account.findMany();
     return accounts;
   }
 }

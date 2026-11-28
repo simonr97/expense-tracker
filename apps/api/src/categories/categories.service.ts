@@ -6,22 +6,15 @@ import { CreateCategoryDTO } from './dto/create-category-dto';
 export class CategoriesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async createCategory(category: CreateCategoryDTO, userId: string) {
+  async createCategory(category: CreateCategoryDTO) {
     const categoryCreation = await this.prisma.category.create({
-      data: {
-        name: category.name,
-        color: category.color,
-        icon: category.icon,
-        userId: userId,
-      },
+      data: { ...category },
     });
     return categoryCreation;
   }
 
-  async getCategories(userId: string) {
-    const categories = await this.prisma.category.findMany({
-      where: { userId },
-    });
+  async getCategories() {
+    const categories = await this.prisma.category.findMany();
     return categories;
   }
 }

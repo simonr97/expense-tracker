@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateIncomeDTO } from './dto/create-income-dto';
 
@@ -6,35 +6,15 @@ import { CreateIncomeDTO } from './dto/create-income-dto';
 export class IncomesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  // The account sent in the body must belong to the same user (the database only checks it exists).
-  private async assertOwnedAccount(userId: string, accountId?: string) {
-    if (!accountId) return;
-    const accountFound = await this.prisma.account.count({
-      where: { id: accountId, userId },
-    });
-    if (accountFound === 0)
-      throw new NotFoundException('Related account not found');
-  }
-
-  async createIncome(income: CreateIncomeDTO, userId: string) {
-    await this.assertOwnedAccount(userId, income.accountId);
-    const incomeCreation = await this.prisma.income.create({
-      data: {
-        description: income.description,
-        amount: income.amount,
-        date: income.date,
-        currency: income.currency,
-        accountId: income.accountId,
-        userId: userId,
-      },
+  async createIncome(income: CreateIncomeDTO) {
+    const incomeCreation = this.prisma.income.create({
+      data: { ...income },
     });
     return incomeCreation;
   }
 
-  async getIncome(userId: string) {
-    const incomes = this.prisma.income.findMany({
-      where: { userId },
-    });
+  async getIncome() {
+    const incomes = this.prisma.income.findMany();
     return incomes;
   }
 }

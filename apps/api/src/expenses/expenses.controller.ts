@@ -14,54 +14,42 @@ import { ExpensesService } from './expenses.service';
 import { GetExpenseDTO } from './dto/get-expense-dto';
 import { argentinaMonthRange } from '../common/argentina-date';
 import { UpdateExpenseDTO } from './dto/update-expense-dto';
-import { CurrentUser } from '../auth/current-user.decorator';
-import type { AuthUser } from '../auth/current-user.guard';
 
 @Controller('expenses')
 export class ExpensesController {
   constructor(private readonly expenses: ExpensesService) {}
 
   @Post()
-  async createExpense(
-    @Body() dto: CreateExpenseDTO,
-    @CurrentUser() user: AuthUser,
-  ) {
-    return await this.expenses.createExpense(dto, user.id);
+  async createExpense(@Body() dto: CreateExpenseDTO) {
+    return await this.expenses.createExpense(dto);
   }
 
   @Get()
-  async getExpenses(@CurrentUser() user: AuthUser) {
-    return await this.expenses.getExpenses(user.id);
+  async getExpenses() {
+    return await this.expenses.getExpenses();
   }
 
   @Get('date-range')
-  async getDateRange(@CurrentUser() user: AuthUser) {
-    return await this.expenses.getDateRange(user.id);
+  async getDateRange() {
+    return await this.expenses.getDateRange();
   }
 
   @Get('by-year-month')
-  async getExpensesByYearMonth(
-    @Query() query: GetExpenseDTO,
-    @CurrentUser() user: AuthUser,
-  ) {
+  async getExpensesByYearMonth(@Query() query: GetExpenseDTO) {
     const { start, end } = argentinaMonthRange(query.yearMonth);
-    return await this.expenses.getExpensesByYearMonth(start, end, user.id);
+    return await this.expenses.getExpensesByYearMonth(start, end);
   }
 
   @Delete(':id')
-  async deleteExpense(
-    @Param('id', ParseUUIDPipe) id: string,
-    @CurrentUser() user: AuthUser,
-  ) {
-    return await this.expenses.deleteExpense(id, user.id);
+  async deleteExpense(@Param('id', ParseUUIDPipe) id: string) {
+    return await this.expenses.deleteExpense(id);
   }
 
   @Patch(':id')
   async updateExpense(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateExpenseDTO,
-    @CurrentUser() user: AuthUser,
   ) {
-    return await this.expenses.updateExpense(id, dto, user.id);
+    return await this.expenses.updateExpense(id, dto);
   }
 }
