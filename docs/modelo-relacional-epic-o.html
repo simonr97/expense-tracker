@@ -65,8 +65,8 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>Modelo relacional — después de la Fase 3 (Epic O)</h1>
-  <p class="sub">Cada tabla tiene <code>userId</code> obligatorio: todo dato pertenece a un usuario. <code>User</code> no guarda ningún <code>…Id</code>: solo las listas inversas.</p>
+  <h1>Modelo relacional — después de la Fase 1 (Epic O)</h1>
+  <p class="sub">Cada tabla suma <code>userId</code> (opcional en la Fase 1, obligatorio en la Fase 3). <code>User</code> no guarda ningún <code>…Id</code>: solo las listas inversas.</p>
 
   <div class="canvas"><svg id="er" viewBox="0 0 1160 960" role="img" aria-labelledby="er-title">
     <title id="er-title">Diagrama entidad-relación de GastoPro con la tabla User</title>
@@ -78,14 +78,14 @@
     <span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 4"/></svg>Relación opcional (<code>accountId</code>)</span>
     <span><b style="color:var(--pk)">PK</b> clave primaria</span>
     <span><b style="color:var(--fk)">FK</b> clave foránea</span>
-    <span><b style="color:var(--uq)">UQ</b> único (en <code>name</code>: por usuario)</span>
+    <span><b style="color:var(--uq)">UQ</b> único</span>
   </div>
 
   <ul class="notes">
     <li><b>La columna que apunta va del lado "muchos":</b> cada gasto guarda su <code>userId</code>, igual que hoy guarda su <code>categoryId</code>.</li>
-    <li><b>Fase 1:</b> se agregó <code>User</code> y <code>userId</code> (opcional) con <code>onDelete: Cascade</code> (borrar un usuario borra sus datos), más <code>@@index([userId])</code> en <code>Expense</code> e <code>Income</code>.</li>
+    <li><b>Fase 1:</b> <code>userId</code> opcional y <code>onDelete: Cascade</code> (borrar un usuario borra sus datos). <code>@@index([userId])</code> en <code>Expense</code> e <code>Income</code>.</li>
     <li><b>Simplificado:</b> todas las tablas tienen <code>createdAt</code> y <code>updatedAt</code>; solo se muestran en <code>User</code> para que el diagrama se lea mejor. Los campos de relación de Prisma (<code>user</code>, <code>category</code>, <code>expenses</code>…) no aparecen porque no son columnas de la base.</li>
-    <li><b>Fase 3:</b> <code>userId</code> pasó a obligatorio y el <b>UQ de <code>name</code> es por usuario</b>: <code>@@unique([userId, name])</code> en Account, Category, Merchant y PaymentMethod (dos usuarios pueden tener cada uno su "Cash"; un mismo usuario no puede repetir un nombre, sin distinguir mayúsculas por <code>citext</code>).</li>
+    <li><b>Fase 3:</b> <code>userId</code> obligatorio y la unicidad de <code>name</code> pasa de global a <code>(userId, name)</code> en Account, Category, Merchant y PaymentMethod.</li>
   </ul>
 </div>
 
@@ -100,23 +100,23 @@
       ['createdAt', 'datetime'], ['updatedAt', 'datetime'] ] },
     Category: { x: 100, y: 330, w: 210, fields: [
       ['id', 'uuid', 'PK'], ['name', 'citext', 'UQ'], ['color', 'string'], ['icon', 'string'],
-      ['userId', 'uuid', 'FK', true] ] },
+      ['userId', 'uuid?', 'FK', true] ] },
     Merchant: { x: 350, y: 330, w: 210, fields: [
-      ['id', 'uuid', 'PK'], ['name', 'citext', 'UQ'], ['userId', 'uuid', 'FK', true] ] },
+      ['id', 'uuid', 'PK'], ['name', 'citext', 'UQ'], ['userId', 'uuid?', 'FK', true] ] },
     PaymentMethod: { x: 600, y: 330, w: 210, fields: [
       ['id', 'uuid', 'PK'], ['name', 'citext', 'UQ'], ['isSystem', 'boolean'],
-      ['userId', 'uuid', 'FK', true] ] },
+      ['userId', 'uuid?', 'FK', true] ] },
     Account: { x: 850, y: 330, w: 210, fields: [
-      ['id', 'uuid', 'PK'], ['name', 'citext', 'UQ'], ['userId', 'uuid', 'FK', true] ] },
+      ['id', 'uuid', 'PK'], ['name', 'citext', 'UQ'], ['userId', 'uuid?', 'FK', true] ] },
     Expense: { x: 250, y: 600, w: 310, fields: [
       ['id', 'uuid', 'PK'], ['description', 'string'], ['amount', 'decimal(10,2)'],
       ['notes', 'string?'], ['status', 'ExpenseStatus'], ['currency', 'Currency'], ['date', 'datetime'],
-      ['userId', 'uuid', 'FK', true], ['categoryId', 'uuid', 'FK'], ['accountId', 'uuid?', 'FK'],
+      ['userId', 'uuid?', 'FK', true], ['categoryId', 'uuid', 'FK'], ['accountId', 'uuid?', 'FK'],
       ['merchantId', 'uuid', 'FK'], ['paymentMethodId', 'uuid', 'FK'] ] },
     Income: { x: 760, y: 600, w: 250, fields: [
       ['id', 'uuid', 'PK'], ['description', 'string'], ['amount', 'decimal(10,2)'],
       ['currency', 'Currency'], ['date', 'datetime'],
-      ['userId', 'uuid', 'FK', true], ['accountId', 'uuid?', 'FK'] ] },
+      ['userId', 'uuid?', 'FK', true], ['accountId', 'uuid?', 'FK'] ] },
   };
 
   // [points, kind, labels: [x,y,text]]  kind: user | rel | opt

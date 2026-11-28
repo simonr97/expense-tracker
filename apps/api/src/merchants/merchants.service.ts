@@ -6,20 +6,15 @@ import { CreateMerchantsDTO } from './dto/create-merchants-dto';
 export class MerchantsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async createMerchant(merchant: CreateMerchantsDTO, userId: string) {
-    const merchantCreation = await this.prisma.merchant.create({
-      data: {
-        name: merchant.name,
-        userId: userId,
-      },
+  async createMerchant(merchant: CreateMerchantsDTO) {
+    const merchantCreation = this.prisma.merchant.create({
+      data: { ...merchant },
     });
     return merchantCreation;
   }
 
-  async getMerchants(userId: string) {
-    const merchants = this.prisma.merchant.findMany({
-      where: { userId },
-    });
+  async getMerchants() {
+    const merchants = this.prisma.merchant.findMany();
     return merchants;
   }
 }
