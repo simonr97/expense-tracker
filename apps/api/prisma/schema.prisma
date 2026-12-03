@@ -32,38 +32,54 @@ enum Plan {
 
 model Category {
   id String @id @default(uuid())
-  name String @db.Citext @unique
+  name String @db.Citext 
   color String
   icon String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   expenses Expense[]
 
-  userId String?
-  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId,name])
 }
 
 model Account {
   id String @id @default(uuid())
-  name String @db.Citext @unique
+  name String @db.Citext 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   expenses Expense[]
   incomes Income[]
 
-  userId String?
-  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId,name])
 }
 
 model Merchant {
   id String @id @default(uuid())
-  name String @db.Citext @unique
+  name String @db.Citext 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   expenses Expense[]
 
-  userId String?
-  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId,name])
+}
+
+model PaymentMethod {
+  id String @id @default(uuid())
+  name String @db.Citext
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isSystem Boolean @default(false)
+  expenses Expense[]
+
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId,name])
 }
 
 model Income {
@@ -78,21 +94,9 @@ model Income {
   accountId String?
   account Account? @relation(fields: [accountId], references: [id])
 
-  userId String?
-  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@index([userId])
-}
-
-model PaymentMethod {
-  id String @id @default(uuid())
-  name String @db.Citext @unique
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  isSystem Boolean @default(false)
-  expenses Expense[]
-
-  userId String?
-  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Expense {
@@ -118,8 +122,8 @@ model Expense {
   paymentMethodId String
   paymentMethod PaymentMethod @relation(fields: [paymentMethodId], references: [id])
 
-  userId String?
-  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@index([userId])
 }
 
@@ -138,4 +142,18 @@ model User {
   merchants Merchant[]
   accounts Account[]
   paymentMethods PaymentMethod[]
+  sessions Session[]
+}
+
+model Session {
+  id String @id @default(uuid())
+  tokenHash String @unique
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  lastSeenAt DateTime
+
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
