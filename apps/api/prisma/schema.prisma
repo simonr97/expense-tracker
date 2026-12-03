@@ -142,4 +142,18 @@ model User {
   merchants Merchant[]
   accounts Account[]
   paymentMethods PaymentMethod[]
+  sessions Session[]
+}
+
+model Session {
+  id String @id @default(uuid())
+  tokenHash String @unique
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  lastSeenAt DateTime
+
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
