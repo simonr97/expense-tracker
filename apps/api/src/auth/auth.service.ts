@@ -1,3 +1,4 @@
+import type { AuthUser } from './current-user.guard';
 import {
   ForbiddenException,
   Injectable,
@@ -5,9 +6,13 @@ import {
 } from '@nestjs/common';
 import { OAuth2Client, type TokenPayload } from 'google-auth-library';
 import { PrismaService } from '../prisma/prisma.service';
-import { AuthUser } from './current-user.guard';
 import { randomBytes } from 'node:crypto';
-import { hashSessionToken, MAX_SESSION_AGE_MS } from './session-token';
+import {
+  hashSessionToken,
+  LAST_SEEN_UPDATE_INTERVAL_MS,
+  MAX_SESSION_AGE_MS,
+  MAX_SESSION_IDLE_MS,
+} from './session-token';
 
 export interface GoogleProfile {
   sub: string;
@@ -149,5 +154,50 @@ export class AuthService {
         tokenHash: tokenHash,
       },
     });
+  }
+
+  async validateSession(token: string): Promise<AuthUser> {
+    const tokenHash = hashSessionToken(token);
+    const session = await this.prisma.session.findUnique({
+      where: { tokenHash: tokenHash },
+      select: {
+        id: true,
+        expiresAt: true,
+        lastSeenAt: true,
+        user: {
+          select: {
+            id: true,
+            plan: true,
+          },
+        },
+      },
+    });
+    if (!session) throw new UnauthorizedException('Not Authenticated');
+    const now = new Date();
+    const sessionExpired = session.expiresAt.getTime() <= now.getTime();
+    const sessionInactive =
+      session.lastSeenAt.getTime() + MAX_SESSION_IDLE_MS <= now.getTime();
+
+    if (sessionExpired || sessionInactive) {
+      await this.prisma.session.deleteMany({
+        where: { id: session.id },
+      });
+      throw new UnauthorizedException('Not Authenticated');
+    }
+
+    const shouldUpdateLastSeen =
+      now.getTime() - session.lastSeenAt.getTime() >=
+      LAST_SEEN_UPDATE_INTERVAL_MS;
+
+    if (shouldUpdateLastSeen) {
+      await this.prisma.session.update({
+        where: { id: session.id },
+        data: {
+          lastSeenAt: now,
+        },
+      });
+    }
+
+    return session.user;
   }
 }
