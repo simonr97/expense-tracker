@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 import type { AuthUser } from './current-user.guard';
+import type { AuthProfile } from './auth.service';
 import {
   Body,
   Controller,
@@ -24,12 +25,12 @@ export class AuthController {
   async googleLogin(
     @Body() dto: GoogleLoginDTO,
     @Res({ passthrough: true }) res: Response,
-  ) {
+  ): Promise<AuthProfile> {
     const googleUser = await this.authService.verifyGoogleToken(dto.credential);
     const user = await this.authService.findOrCreateUser(googleUser);
     const sessionToken = await this.authService.createSession(user.id);
     res.cookie(SESSION_COOKIE, sessionToken, COOKIE_OPTIONS);
-    return { id: user.id, plan: user.plan };
+    return await this.authService.getProfile(user.id);
   }
 
   @Public()
@@ -47,10 +48,7 @@ export class AuthController {
   }
 
   @Get('me')
-  me(@CurrentUser() user: AuthUser) {
-    return {
-      id: user.id,
-      plan: user.plan,
-    };
+  async me(@CurrentUser() user: AuthUser): Promise<AuthProfile> {
+    return await this.authService.getProfile(user.id);
   }
 }

@@ -13,6 +13,7 @@ import {
   MAX_SESSION_AGE_MS,
   MAX_SESSION_IDLE_MS,
 } from './session-token';
+import type { User } from '../../generated/prisma/client';
 
 export interface GoogleProfile {
   sub: string;
@@ -20,6 +21,11 @@ export interface GoogleProfile {
   name?: string;
   picture?: string;
 }
+
+export type AuthProfile = Pick<
+  User,
+  'id' | 'plan' | 'name' | 'picture' | 'email'
+>;
 
 @Injectable()
 export class AuthService {
@@ -199,5 +205,20 @@ export class AuthService {
     }
 
     return session.user;
+  }
+
+  async getProfile(userId: string): Promise<AuthProfile> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        plan: true,
+        name: true,
+        picture: true,
+        email: true,
+      },
+    });
+    if (!user) throw new UnauthorizedException('Not Authenticated');
+    return user;
   }
 }
