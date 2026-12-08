@@ -1,0 +1,51 @@
+<!-- Login page: full screen on the canvas, outside the app shell (no sidebar/topbar). One centered card
+     (design system: "Card padre de contenido", with the modal padding p-6 because it stands alone). -->
+<main class="flex min-h-dvh items-center justify-center bg-bg-app p-4">
+  <section
+    aria-labelledby="login-title"
+    [attr.aria-busy]="isLoading()"
+    class="flex w-full max-w-sm flex-col gap-6 rounded-lg border border-border-light bg-bg-surface p-6 shadow-sm"
+  >
+    <!-- Same logo block as the sidebar header. -->
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 items-center justify-center rounded-md bg-primary text-white shadow-sm">
+        <app-icon-renderer [iconName]="'wallet'" [iconColor]="'currentColor'" [size]="20" />
+      </div>
+      <div>
+        <p class="text-base font-semibold text-text-primary">GastoPro</p>
+        <p class="text-xs text-text-tertiary">Your finances, never easier</p>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <h1 id="login-title" class="text-xl font-semibold text-text-primary">Sign in</h1>
+      <p class="text-sm text-text-secondary">Use your Google account to access your expenses.</p>
+    </div>
+
+    <div class="flex flex-col gap-3">
+      <!-- Google Identity Services draws its own button inside this div (google.accounts.id.renderButton).
+           Keep it always in the DOM (never inside an @if): the component looks it up once, after the first render.
+           min-h-10 reserves the button's 40px so the card doesn't jump while the script loads. -->
+      <div #googleButton class="flex min-h-10 justify-center"></div>
+
+      <!-- The live region stays in the DOM and only its text changes: screen readers often skip a live region that
+           is inserted together with its content. Empty (no height) while not signing in. -->
+      <p aria-live="polite" class="text-center text-sm text-text-secondary empty:hidden">
+        @if (isLoading()) {
+          Signing in…
+        }
+      </p>
+
+      <!-- role="alert" is announced when it is inserted, so this one can live inside the @if. -->
+      @if (errorMessage(); as message) {
+        <p role="alert" class="rounded-md bg-danger-soft px-3 py-2.5 text-sm font-medium text-text-primary">
+          {{ message }}
+        </p>
+      }
+    </div>
+
+    <p class="border-t border-border-light pt-4 text-xs text-text-tertiary">
+      GastoPro is in a private alpha: only invited accounts can sign in.
+    </p>
+  </section>
+</main>

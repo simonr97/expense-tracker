@@ -1,0 +1,42 @@
+import { computed, inject, Service, signal } from '@angular/core';
+import type { UserProfile } from './auth.model';
+import { HttpClient } from '@angular/common/http';
+import { catchError, firstValueFrom, of } from 'rxjs';
+import { environment } from '../../environments/environment';
+
+@Service()
+export class Auth {
+  private readonly http = inject(HttpClient);
+
+  private readonly _currentUser = signal<UserProfile | null | undefined>(undefined);
+
+  readonly currentUser = this._currentUser.asReadonly();
+
+  readonly isLoggedIn = computed(() => {
+    return this.currentUser() != null;
+  });
+
+  async loginWithGoogle(credential: string): Promise<UserProfile> {
+    const googleUser = await firstValueFrom(
+      this.http.post<UserProfile>(`${environment.apiUrl}/auth/google`, { credential }),
+    );
+    this._currentUser.set(googleUser);
+    return googleUser;
+  }
+
+  async logout(): Promise<void> {
+    try {
+      await firstValueFrom(this.http.post<void>(`${environment.apiUrl}/auth/logout`, {}));
+    } finally {
+      this._currentUser.set(null);
+    }
+  }
+
+  async loadCurrentUser(): Promise<UserProfile | null> {
+    const currentUser = await firstValueFrom(
+      this.http.get<UserProfile>(`${environment.apiUrl}/auth/me`).pipe(catchError(() => of(null))),
+    );
+    this._currentUser.set(currentUser);
+    return currentUser;
+  }
+}
