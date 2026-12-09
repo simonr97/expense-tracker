@@ -1,7 +1,15 @@
 import { Routes } from '@angular/router';
 import { Layout } from './shell/layout/layout';
+import { guestGuard } from './auth/guest-guard';
+import { authGuard } from './auth/auth-guard';
 
 export const routes: Routes = [
-  { path: '', component: Layout },
-  { path: 'login', loadComponent: () => import('./auth/login/login').then((m) => m.Login) },
+  // Public page, outside the app shell: only for visitors without a session.
+  {
+    path: 'login',
+    loadComponent: () => import('./auth/login/login').then((m) => m.Login),
+    canActivate: [guestGuard],
+  },
+  // The app (shell with sidebar, topbar, grid and panels): requires a session.
+  { path: '', component: Layout, canActivate: [authGuard] },
 ];
