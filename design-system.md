@@ -65,6 +65,7 @@ Reglas:
 ```
 --color-success: #22C55E / --color-success-soft: #DCFCE7
 --color-danger:  #EF4444 / --color-danger-soft:  #FEE2E2
+--color-danger-text: #B91C1C   → texto de error sobre blanco (validación de campos). Agregado 2026-12-08: #EF4444 sobre blanco da 3.8:1, por debajo de AA para texto; este da 6.5:1
 --color-warning: #F59E0B / --color-warning-soft: #FEF3C7
 ```
 
