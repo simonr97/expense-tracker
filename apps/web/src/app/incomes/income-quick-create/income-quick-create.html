@@ -23,7 +23,7 @@
   <!-- Income Amount -->
   <label class="flex flex-col gap-1.5">
     <span class="text-[13px] text-text-secondary">
-      Income Amount <span class="text-danger" aria-hidden="true">*</span>
+      Amount <span class="text-danger" aria-hidden="true">*</span>
     </span>
     <input
       type="number"
@@ -38,7 +38,7 @@
   <!-- Income Currency -->
   <label class="flex flex-col gap-1.5">
     <span class="text-[13px] text-text-secondary">
-      Income Currency <span class="text-danger" aria-hidden="true">*</span>
+      Currency <span class="text-danger" aria-hidden="true">*</span>
     </span>
     <select
       [formField]="incomeForm.currency"
@@ -57,7 +57,8 @@
 
   <!-- Income Date -->
   <label class="flex flex-col gap-1.5">
-    <span class="text-[13px] text-text-secondary">
+    <span class="flex items-center gap-1.5 text-[13px] text-text-secondary">
+      <app-icon-renderer class="flex shrink-0 text-text-tertiary" [iconName]="'calendar'" [iconColor]="'currentColor'" [size]="16" />
       Date <span class="text-danger" aria-hidden="true">*</span>
     </span>
     <input
@@ -71,7 +72,8 @@
   <!-- Income Account -->
   <div class="flex flex-col gap-1.5">
     <div class="flex items-center justify-between gap-2">
-      <label for="income-account" class="text-[13px] text-text-secondary">
+      <label for="income-account" class="flex items-center gap-1.5 text-[13px] text-text-secondary">
+        <app-icon-renderer class="flex shrink-0 text-text-tertiary" [iconName]="'wallet'" [iconColor]="'currentColor'" [size]="16" />
         Account <span class="text-danger" aria-hidden="true">*</span>
       </label>
       <button

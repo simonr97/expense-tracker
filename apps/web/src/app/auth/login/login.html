@@ -1,0 +1,192 @@
+<!-- Login landing. Desktop (reference frame 1920×1080): two columns, access 38.5% | dashboard preview.
+     Small screens: one column, access first and the preview after. Outside the app shell (no sidebar/topbar). -->
+<main class="grid min-h-dvh grid-cols-1 lg:grid-cols-[38.5%_minmax(0,1fr)]">
+  <!-- Left column: brand on top, content vertically centered and left aligned. -->
+  <section
+    aria-labelledby="login-title"
+    class="flex flex-col bg-bg-surface px-6 py-8 sm:px-10 lg:px-[clamp(2.5rem,calc(6.67vw-2rem),6rem)] lg:py-[clamp(2rem,4vh,4.5rem)]"
+  >
+    <!-- Brand: same logo square as the sidebar header. -->
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 items-center justify-center rounded-md bg-primary text-white shadow-sm">
+        <app-icon-renderer [iconName]="'wallet'" [iconColor]="'currentColor'" [size]="20" />
+      </div>
+      <p class="text-lg font-semibold text-text-primary">GastoPro</p>
+    </div>
+
+    <div class="flex flex-1 flex-col justify-center py-12 lg:py-0">
+      <!-- ===== Sign-in options (initial state) ===== -->
+      <!-- Hidden, not removed: the Google button lives here and is rendered once. -->
+      <div [hidden]="showEmailForm()" class="flex flex-col">
+        <h1
+          id="login-title"
+          class="text-[clamp(2.75rem,3.9vw,4.75rem)] font-bold leading-[1.02] tracking-[-0.045em] text-text-primary"
+        >
+          <!-- Three lines on desktop ("Know where" / "your money" / "went."); wraps naturally on small screens.
+               The separating space goes inside each span: Angular drops whitespace-only text between elements. -->
+          <span class="lg:block">Know where </span><span class="lg:block">your money </span
+          ><span class="lg:block">went.</span>
+        </h1>
+        <p
+          class="mt-6 max-w-[30rem] text-[clamp(1rem,1.15vw,1.375rem)] leading-relaxed text-text-secondary lg:mt-[clamp(1.5rem,2.4vh,2.5rem)]"
+        >
+          Track income and expenses, see what you spend by category, and check what’s left in pesos and dollars.
+        </p>
+
+        <div class="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:mt-[clamp(2rem,3.4vh,3.25rem)]">
+          <!-- Google Identity Services draws its own button inside this div (google.accounts.id.renderButton):
+               filled blue, "Continue with Google", 40px high. min-h-10 reserves the space while the script loads. -->
+          <div #googleButton class="flex min-h-10 min-w-58"></div>
+
+          <button
+            #emailOptionButton
+            type="button"
+            (click)="openEmailForm()"
+            class="flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md border border-border-medium bg-bg-surface px-4 text-sm font-medium text-text-primary shadow-xs transition-colors hover:border-primary-border hover:bg-bg-hover focus-visible:border-border-focus focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/12"
+          >
+            <app-icon-renderer [iconName]="'mail'" [iconColor]="'currentColor'" [size]="18" />
+            Sign in with email
+          </button>
+        </div>
+
+        <!-- The live region stays in the DOM and only its text changes: screen readers often skip a live region that
+             is inserted together with its content. Empty (no height) while not signing in. -->
+        <p aria-live="polite" class="mt-4 text-sm text-text-secondary empty:hidden">
+          @if (isLoading()) {
+            Signing in…
+          }
+        </p>
+
+        <!-- role="alert" is announced when it is inserted, so this one can live inside the @if. -->
+        @if (errorMessage(); as message) {
+          <p
+            role="alert"
+            class="mt-4 max-w-[30rem] rounded-md bg-danger-soft px-3 py-2.5 text-sm font-medium text-text-primary"
+          >
+            {{ message }}
+          </p>
+        }
+      </div>
+
+      <!-- ===== Email form (replaces title, subtitle and buttons) ===== -->
+      <div [hidden]="!showEmailForm()" class="flex w-full max-w-[26rem] flex-col">
+        <button
+          type="button"
+          (click)="backToOptions()"
+          class="-ml-1 flex w-fit items-center gap-1.5 rounded-sm px-1 py-0.5 text-sm font-medium text-text-secondary transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/12"
+        >
+          <app-icon-renderer [iconName]="'arrow-left'" [iconColor]="'currentColor'" [size]="16" />
+          Back to sign-in options
+        </button>
+
+        <h2
+          id="email-form-title"
+          class="mt-6 text-[clamp(1.75rem,2.2vw,2.5rem)] font-bold leading-tight tracking-[-0.03em] text-text-primary"
+        >
+          Sign in to GastoPro
+        </h2>
+        <p class="mt-2 text-md text-text-secondary">Enter the email and password for your GastoPro account.</p>
+
+        <form
+          aria-labelledby="email-form-title"
+          novalidate
+          (submit)="onSubmitEmail($event)"
+          class="mt-8 flex flex-col gap-4"
+        >
+          @let emailField = emailForm.email();
+          @let emailInvalid = emailField.touched() && emailField.invalid();
+          <label class="flex flex-col gap-1.5">
+            <span class="text-[13px] text-text-secondary">Email</span>
+            <input
+              #emailInput
+              type="email"
+              autocomplete="username"
+              inputmode="email"
+              [formField]="emailForm.email"
+              [attr.aria-invalid]="emailInvalid"
+              [attr.aria-describedby]="emailInvalid ? 'email-error' : null"
+              class="h-10 rounded-md border bg-bg-surface px-3 text-sm text-text-primary shadow-xs focus:border-primary focus:ring-4 focus:ring-primary/12 focus:outline-none"
+              [class.border-border-medium]="!emailInvalid"
+              [class.border-danger]="emailInvalid"
+            />
+            @if (emailInvalid) {
+              <span id="email-error" class="text-[13px] text-danger-text">{{ emailField.errors()[0]?.message }}</span>
+            }
+          </label>
+
+          @let passwordField = emailForm.password();
+          @let passwordInvalid = passwordField.touched() && passwordField.invalid();
+          <div class="flex flex-col gap-1.5">
+            <label for="login-password" class="text-[13px] text-text-secondary">Password</label>
+            <div class="relative">
+              <input
+                id="login-password"
+                [type]="showPassword() ? 'text' : 'password'"
+                autocomplete="current-password"
+                [formField]="emailForm.password"
+                [attr.aria-invalid]="passwordInvalid"
+                [attr.aria-describedby]="passwordInvalid ? 'password-error' : null"
+                class="h-10 w-full rounded-md border bg-bg-surface pr-11 pl-3 text-sm text-text-primary shadow-xs focus:border-primary focus:ring-4 focus:ring-primary/12 focus:outline-none"
+                [class.border-border-medium]="!passwordInvalid"
+                [class.border-danger]="passwordInvalid"
+              />
+              <!-- Icon button (design system): label says what the click does; aria-pressed exposes the state. -->
+              <button
+                type="button"
+                (click)="togglePassword()"
+                aria-controls="login-password"
+                [attr.aria-pressed]="showPassword()"
+                [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+                class="absolute top-1 right-1 flex h-8 w-8 items-center justify-center rounded-sm text-text-secondary transition-colors hover:bg-bg-hover hover:text-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/12"
+              >
+                <app-icon-renderer
+                  [iconName]="showPassword() ? 'eye-off' : 'eye'"
+                  [iconColor]="'currentColor'"
+                  [size]="18"
+                />
+              </button>
+            </div>
+            @if (passwordInvalid) {
+              <span id="password-error" class="text-[13px] text-danger-text">{{
+                passwordField.errors()[0]?.message
+              }}</span>
+            }
+          </div>
+
+          <!-- Form-level error, next to the form; the entered email is kept. -->
+          @if (emailFormError(); as message) {
+            <p role="alert" class="rounded-md bg-danger-soft px-3 py-2.5 text-sm font-medium text-text-primary">
+              {{ message }}
+            </p>
+          }
+
+          <!-- Primary button (design system). Disabled while submitting, so Enter or a second click can't resend. -->
+          <button
+            type="submit"
+            [disabled]="emailForm().submitting()"
+            [attr.aria-busy]="emailForm().submitting()"
+            class="mt-2 h-11 rounded-md bg-primary px-4 text-sm font-semibold text-white shadow-[0_6px_16px_rgba(10,132,255,0.22)] transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/12 disabled:cursor-default disabled:opacity-60 disabled:hover:bg-primary"
+          >
+            {{ emailForm().submitting() ? 'Signing in…' : 'Sign in' }}
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right column: Overview preview on the canvas color, centered, aspect ratio kept (width-driven, height auto).
+       Temporary image cropped from the design reference until a real high-resolution Overview capture exists. -->
+  <section
+    aria-label="GastoPro preview"
+    class="flex items-center justify-center bg-bg-app px-6 py-10 sm:px-10 lg:px-[clamp(2rem,4.5vw,5.5rem)] lg:py-12"
+  >
+    <img
+      ngSrc="images/overview-preview.png"
+      width="604"
+      height="340"
+      priority
+      alt="GastoPro Overview: monthly income and spending, spending over time and by category, and recent transactions."
+      class="h-auto w-full max-w-[72rem] rounded-lg border border-border-light shadow-lg"
+    />
+  </section>
+</main>
