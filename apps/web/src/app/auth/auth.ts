@@ -12,6 +12,8 @@ export class Auth {
 
   readonly currentUser = this._currentUser.asReadonly();
 
+  clearSession = () => this._currentUser.set(null);
+
   readonly isLoggedIn = computed(() => {
     return this.currentUser() != null;
   });
@@ -28,7 +30,7 @@ export class Auth {
     try {
       await firstValueFrom(this.http.post<void>(`${environment.apiUrl}/auth/logout`, {}));
     } finally {
-      this._currentUser.set(null);
+      this.clearSession();
     }
   }
 
