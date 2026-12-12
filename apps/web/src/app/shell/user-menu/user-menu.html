@@ -1,0 +1,72 @@
+<!-- User menu (US B.3.6, design-system.md "Menú de usuario"): last control of the topbar.
+     Trigger = avatar only (no name, no chevron). The dropdown shows name + email, a separator and "Sign out". -->
+<div class="relative">
+  <button
+    type="button"
+    (click)="toggle()"
+    [attr.aria-expanded]="isOpen()"
+    [class.border-border-focus]="isOpen()"
+    aria-label="Account menu"
+    aria-haspopup="menu"
+    aria-controls="user-menu-panel"
+    class="flex h-10 w-10 items-center justify-center rounded-md border border-border-light bg-bg-surface shadow-sm transition-colors hover:border-primary-border focus-visible:border-border-focus focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/12"
+  >
+    @if(pictureUrl()){
+      <img
+        [src]="pictureUrl()"
+        alt=""
+        width="32"
+        height="32"
+        referrerpolicy="no-referrer"
+        class="h-8 w-8 rounded-full object-cover"
+      />
+    } @else if (userInitials()){
+      <span
+        aria-hidden="true"
+        class="flex h-8 w-8 items-center justify-center rounded-full bg-primary-soft text-[13px] font-semibold text-primary"
+      >
+        {{userInitials()}}
+      </span>
+    } @else {
+      <span
+        aria-hidden="true"
+        class="flex h-8 w-8 items-center justify-center rounded-full bg-primary-soft text-[13px] font-semibold text-primary"
+      >
+        <app-icon-renderer [iconName]="'user'" [iconColor]="'currentColor'" [size]="18" />
+      </span>
+    }
+  </button>
+
+  @if(isOpen()){
+    <div
+      id="user-menu-panel"
+      class="absolute right-0 top-full z-20 mt-2 w-64 rounded-[14px] border border-border-light bg-bg-surface p-1.5 shadow-lg"
+    >
+      <!-- Account info: plain text, not clickable. Outside role="menu": a menu may only contain menu items. -->
+      <div class="flex flex-col gap-0.5 px-2.5 py-2">
+        @if(hasName()){
+          <p class="truncate text-sm font-medium text-text-primary">{{ currentUser()?.name }}</p>
+          <p class="truncate text-[13px] text-text-secondary">{{ currentUser()?.email }}</p>
+        } @else {
+          <p class="truncate text-sm font-medium text-text-primary">{{ currentUser()?.email }}</p>
+        }
+      </div>
+
+      <div class="my-1.5 border-t border-border-light"></div>
+
+      <div role="menu" aria-label="Account">
+        <button
+          type="button"
+          role="menuitem"
+          (click)="signOut()"
+          [disabled]="signOutPressed()"
+          [attr.aria-busy]="signOutPressed()"
+          class="flex h-11 w-full items-center gap-2.5 rounded-[10px] px-2.5 text-sm text-text-primary transition-colors hover:bg-bg-hover hover:text-primary focus-visible:bg-bg-hover focus-visible:text-primary focus-visible:outline-none disabled:cursor-default disabled:opacity-60 disabled:hover:bg-transparent disabled:hover:text-text-primary"
+        >
+          <app-icon-renderer [iconName]="'log-out'" [iconColor]="'currentColor'" [size]="16" />
+          Sign out
+        </button>
+      </div>
+    </div>
+  }
+</div>
