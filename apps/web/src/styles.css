@@ -40,6 +40,8 @@
   --color-success-soft: #dcfce7;
   --color-danger: #ef4444;
   --color-danger-soft: #fee2e2;
+  /* Error text on white (field validation): #ef4444 on white is 3.8:1, below WCAG AA for text; this is 6.5:1. */
+  --color-danger-text: #b91c1c;
   --color-warning: #f59e0b;
   --color-warning-soft: #fef3c7;
 

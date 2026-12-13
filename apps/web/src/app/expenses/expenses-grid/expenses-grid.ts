@@ -70,7 +70,7 @@ export class ExpensesGrid {
     },
     {
       field: 'merchant.name',
-      headerName: 'Merchant',
+      headerName: 'Paid To',
     },
     {
       field: 'paymentMethod.name',

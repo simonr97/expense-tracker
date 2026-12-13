@@ -204,16 +204,28 @@ Organización completa del proyecto en Epics → Features → User Stories con A
   - Depende de: Epic D (gráficos) y C.1 (grilla) para que el efecto sea visible; de B.4.1 (ícono `funnel`); posible dependencia de A.4 (rango de fechas ya disponible en backend). Hasta que existan los gráficos, se puede construir y probar el estado y el panel sobre la grilla.
   - Origen: pedido del usuario, 2026-10-11.
 
-- ⬜ **US B.3.6** *(agregada 2026-10-13)*: Como usuario, quiero ver mi avatar y mi nombre en la topbar y, al hacer click, abrir un menú con la opción de cerrar sesión.
-  - AC: Bloque de usuario en la topbar (avatar + nombre). Click abre un menú con "Log out" (CDK Overlay/Menu, con teclado y `aria`).
-  - Decisiones pendientes: (1) autenticación: sin login hoy (Epic I.1); definir si esta US usa un usuario mock y el "Log out" queda visual hasta I.1; (2) foto de perfil: subir una imagen implica almacenamiento, validación de tipo/tamaño y un endpoint, bastante más grande; por ahora avatar por defecto con iniciales; (3) otras opciones del menú además de "Log out"; (4) nombres largos (truncar con puntos suspensivos).
-  - Se puede hacer antes de C.2.1 con la topbar actual.
+- ✅ **US B.3.6** *(agregada 2026-10-13; cambiada y hecha 2026-12-12)*: Como usuario, quiero ver mi avatar en la topbar y, al hacer click, abrir un menú con mi nombre, mi email y la opción de cerrar sesión.
+  - AC: Bloque de usuario en la topbar: **solo el avatar**, sin nombre ni chevron, en el extremo derecho. Click abre un menú con nombre y email arriba, un separador y "Sign out" (con teclado y `aria`; el botón lleva `aria-label`, por ejemplo "Account menu", porque no tiene texto visible).
+  - **Decisión (2026-12-12, del usuario):** solo avatar, siguiendo el mockup de referencia; el nombre en la topbar es ruido visual y la meta es una interfaz sencilla al estilo Apple. Reemplaza "avatar + nombre".
+  - ~~Decisiones pendientes~~ **Decisiones cerradas (2026-12-12, aprobadas por el usuario):**
+    1. **Autenticación real, sin usuario mock:** el login con Google (Epic O) ya existe. El bloque lee `currentUser()` del servicio `Auth` y "Sign out" llama a `logout()`.
+    2. **Avatar:** la foto de Google (`picture`) en un `<img>` común con `referrerpolicy="no-referrer"` (si no, `lh3.googleusercontent.com` puede responder 403). Sin foto, iniciales del nombre visible. **Regla de iniciales (2026-12-12, del usuario):** se cuentan las palabras del nombre (sin espacios sobrantes): con exactamente dos (nombre y apellido) van dos letras ("Simón Rodríguez" → SR); con una, o con tres o más, una sola letra, porque no se sabe qué palabra es el apellido ("Juan Pablo Pérez" → J, "Simón Rodríguez Pérez" → S). Sin nombre (`name` en `null`), **el ícono `user` de Lucide** en vez de letras (cambiado 2026-12-12 por el usuario; reemplaza "la primera letra del email"). Siempre en mayúscula. Orden: foto → iniciales → ícono. Google casi siempre manda `picture` (aunque el usuario no haya subido foto, manda su avatar con letra), así que las iniciales son el respaldo.
+    - **A revisar a futuro (idea del usuario, 2026-12-12):** guardar nombre y apellido en campos separados en `User` (por ejemplo `givenName` y `familyName`), como hace Apple, para armar las iniciales sin adivinar. Google ya los manda por separado en el ID token (`given_name` y `family_name`), y el registro con email de O.5 podría pedirlos por separado. Implica una migración de Prisma, completar los usuarios existentes y actualizar `docs/modelo-relacional-epic-o.html`. Hasta entonces, se usa la regla de iniciales de arriba. Subir una foto propia sigue descartado por ahora.
+    3. **Opciones del menú:** por ahora el nombre y el email de la cuenta (texto, no clickeable, para ver con qué cuenta se entró) y "Sign out". Se agregan más cuando exista Settings.
+    4. **Nombres largos:** se truncan con puntos suspensivos dentro del menú. Si `name` es `null`, se muestra solo el email.
+  - **Texto:** "Sign out" (no "Log out"), para hacer par con "Sign in" de la pantalla de ingreso.
+  - **Comportamiento del cierre de sesión:** `await logout()` (borra la fila de la sesión y la cookie, y limpia el usuario en el `finally`) y después navegar a `/login` **aunque el POST falle**: el usuario local ya quedó limpio y una sesión huérfana vence sola (7 días sin uso).
+  - **Menú:** mismo patrón que el selector de mes (signal `isOpen`, cierre con click afuera y Escape, estilo de dropdown del design system); disparador con `aria-haspopup="menu"` y `aria-expanded`. Componente propio `shell/user-menu`, a la derecha de la topbar.
 - ⬜ **US B.3.7** *(agregada 2026-10-13; decisión diferida)*: Como usuario, quiero que la aplicación se adapte cuando el panel de detalle del gasto está abierto (menos ancho disponible).
   - Idea original: Add Expense y Filter pasan a solo ícono, el bloque de usuario a solo avatar, el selector de mes igual, el buscador quizá más chico. Se evaluó que la sidebar colapsada (B.2.3) libera ancho pero puede no alcanzar.
   - **Decisión (2026-10-13): se decide cómo se ve la aplicación con el panel abierto recién cuando exista C.2.1**, mirando la pantalla real; no se diseña antes. Esta US queda como marcador.
   - Opciones a evaluar entonces: compactar la topbar, esconder gráficos o dejar uno centrado, y que la grilla se achique. Para el ancho dependiente del panel (no del viewport) usar *container queries* de Tailwind v4 (`@container`), no *media queries*.
   - Layout: con el panel de arriba a abajo, la topbar deja de ser de ancho completo (impacta en `AppShell`: grid o flex).
   - Depende de: C.2.1, B.2.3, B.3.5, B.3.6.
+- ⬜ **US B.3.8** *(agregada 2026-12-13, pedida por el usuario; se hace después del deploy del Epic O, en otra rama)*: Como usuario, quiero que al guardar un gasto o un ingreso con fecha de otro mes, la aplicación pase automáticamente a ese mes, para ver lo que acabo de cargar.
+  - AC: al crear o editar un gasto o un ingreso con éxito, el mes seleccionado pasa a ser el de su fecha; el selector, la grilla y los demás datos del mes lo siguen. Si la fecha es del mes actual, no cambia nada. Solo al guardar con éxito, no al elegir la fecha en el formulario.
+  - **Trampa detectada (2026-12-13):** hoy el mes viaja en una sola dirección. `MonthSelector` tiene su estado propio (`selectedMonth`, un `linkedSignal` que conserva el mes anterior) y un `effect` lo copia al servicio `SelectedYearMonth`; el servicio nunca le avisa al selector. Si el formulario cambia el mes en el servicio, el selector no se entera, y al recargarse el rango (`dateRange.reload()`) recalcula, conserva el mes anterior y el `effect` pisa el cambio. Para resolverlo, el servicio pasa a ser la fuente de la verdad y el selector lee de él ("el mes que dice el servicio, si existe en la lista").
+  - Detalles: el mes sale del texto `YYYY-MM-DD` de la fecha (no pasar por `Date`: corrimiento de un día en UTC-3); si es el primer movimiento de ese mes, el mes no está en la lista hasta que se recarga el rango, y el orden entre recargar y cambiar no tiene que caer en "el mes más reciente"; mismo comportamiento en el formulario de ingresos.
 ### Feature B.4 — Sistema de íconos
 - ✅ **US B.4.1**: Como desarrollador, quiero elegir una librería de íconos lineales (Lucide/Heroicons/Tabler) consistente con el estilo Apple HIG del mockup.
   - AC: Decisión definitiva: **`@lucide/angular` + `@lucide/icons`** (no el paquete deprecado `lucide-angular`). Se evaluó y descartó `@tabler/icons-angular` (oficial, pero sin soporte de import dinámico por nombre sin registro previo — no servía para el selector con scroll infinito de F.2.1). Resolución vía `lucideDynamicIconImports` (`@lucide/icons/dynamic`) + componente dinámico `svg[lucideIcon]`. Instalación e ícono de prueba renderizado — hecho.
@@ -659,8 +671,31 @@ Origen: el usuario quiere elegir en qué moneda es cada gasto (e ingreso). **Reg
   - AC: por cada endpoint de datos, una prueba con dos usuarios.
 
 ### Feature O.4 — Login (frontend)
-- ⬜ **US O.4.1**: Como usuario, quiero una pantalla de ingreso con el botón de Google y cerrar sesión.
+- ✅ **US O.4.1** *(hecha 2026-12-12)*: Como usuario, quiero una pantalla de ingreso con el botón de Google y cerrar sesión.
   - AC: rutas protegidas; un `HttpInterceptor` adjunta las credenciales y maneja el 401 (acá el interceptor sí tiene sentido: es global y no necesita contexto de formulario); el nombre y el avatar del usuario aparecen en la topbar (se cruza con la US B.3.6).
+  - **Hecho (rama `feat/epic-o-auth`, PR #4 en draft):**
+    - Pantalla de ingreso en `/login`, fuera del shell: botón de Google (GIS, botón propio de Google con `hl=en`) y formulario de email y contraseña solo visual, que avisa que todavía no está disponible hasta O.5.
+    - Servicio `Auth` con estado de tres valores (`undefined` sin saber, `null` sin sesión, o el perfil), `loginWithGoogle`, `logout`, `loadCurrentUser` y `clearSession`.
+    - Guards funcionales: `authGuard` en `''` (el shell) y `guestGuard` en `/login`. Una sola llamada a `/auth/me` por carga de página.
+    - Interceptor: ante un 401 fuera de `/auth/`, limpia el usuario y navega a `/login`. Siempre relanza el error. **No adjunta credenciales:** con el proxy de desarrollo y el rewrite de Vercel las peticiones son del mismo origen y la cookie viaja sola.
+    - Probado en el navegador: sin sesión → `/login`; login → `/`; con sesión, `/login` → `/`; cookie borrada en uso → `/login`.
+  - **Hecho también:** menú de usuario en la topbar con "Sign out" (US B.3.6), y se quitó `enableCors` de la API: con el proxy de desarrollo y el rewrite de Vercel las peticiones son del mismo origen.
+
+**Pendiente para mergear el PR #4 (Epic O), planificado para la próxima sesión (después del 2026-12-12).** No mergear antes de completar esto: mergear sin la migración y las variables tira producción (pasó con el PR #2).
+1. Neon: crear un branch de backup de la base.
+2. Correr `backfill-owner` y después `prisma migrate deploy` (primero en staging).
+3. Vercel: variables `GOOGLE_CLIENT_ID` y `ALLOWED_EMAILS` (y `OWNER_EMAIL` donde corra el backfill); que no exista `AUTH_DEV_USER_EMAIL`.
+4. Google Cloud: agregar el dominio de producción como origen autorizado del Client ID.
+5. Verificar que en producción la web llame a la API solo por el rewrite de Vercel (`/api/...`): sin CORS, una URL directa a la API falla.
+6. Pasar el PR a "ready", mergear y verificar en producción (login, `/auth/me`, carga de gastos, sign out).
+
+**Decisión (2026-12-13, del usuario): abrir el registro a cualquiera, sin lista de invitados**, para compartir el link sin tener que administrar quién entra. **Orden acordado:** primero el deploy con `ALLOWED_EMAILS` (para verificar producción sin exponer a nadie), y la lista se quita recién después de:
+1. Pruebas de aislamiento (US O.3.2): con desconocidos, un error de filtrado expone datos financieros de otra persona.
+2. Límite de peticiones con `@nestjs/throttler`, sobre todo en `/auth/google` (plan gratuito de Neon: un script podría llenar la base).
+3. Cabeceras de seguridad con `helmet` (punto 6 de la línea base de seguridad).
+4. Google Cloud: pasar la pantalla de consentimiento de "Testing" a "In production"; en "Testing" solo entran los usuarios de prueba cargados ahí. Con permisos básicos (email y perfil) no debería pedir verificación.
+- Al abrir: que abrirlo sea una decisión explícita (por ejemplo, una variable de "registro abierto" en Vercel), no que `ALLOWED_EMAILS` vacía abra la app. Hoy vacía hace que la API no arranque (ante la duda, cierra); se mantiene ese criterio.
+- También conviene, al tener datos de terceros: una política de privacidad corta, una forma de borrar la cuenta y sus datos, y el cron de limpieza de sesiones vencidas.
 
 ### Feature O.5 — Cuentas propias (email y contraseña) y unión con Google *(agregada 2026-11-22, pedida por el usuario)*
 **Decisión (2026-11-22):** primero el login con Google (O.2/O.4) y después las cuentas propias, con **unión** entre las dos formas de entrar y **código compartido** entre ellas. Se hace después del aislamiento (O.3) y del login con Google, para no agrandar la parte más riesgosa. **Pendiente de decidir:** si entra en Alpha 1.0 o después (si queda afuera, los probadores de la alfa necesitan cuenta de Google).

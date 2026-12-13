@@ -10,7 +10,7 @@
 
   <!-- Expense Name -->
   <label class="flex flex-col gap-1.5">
-    <span class="text-[13px] text-text-secondary">Expense Name</span>
+    <span class="text-[13px] text-text-secondary">Name</span>
     <input
       type="text"
       [formField]="expenseForm.description"
@@ -21,7 +21,7 @@
 
   <!-- Expense Amount -->
   <label class="flex flex-col gap-1.5">
-    <span class="text-[13px] text-text-secondary">Expense Amount</span>
+    <span class="text-[13px] text-text-secondary">Amount</span>
     <input
       type="number"
       step="0.01"
@@ -33,7 +33,7 @@
 
   <!-- Expense Currency -->
   <label class="flex flex-col gap-1.5">
-    <span class="text-[13px] text-text-secondary">Expense Currency</span>
+    <span class="text-[13px] text-text-secondary">Currency</span>
     <select
       [formField]="expenseForm.currency"
       class="h-10 rounded-md border border-border-medium bg-bg-surface px-3 text-sm text-text-primary focus:border-primary focus:ring-4 focus:ring-primary/12 focus:outline-none"
@@ -51,7 +51,10 @@
 
    <!-- Expense Date -->
   <label class="flex flex-col gap-1.5">
-    <span class="text-[13px] text-text-secondary">Expense Date</span>
+    <span class="flex items-center gap-1.5 text-[13px] text-text-secondary">
+      <app-icon-renderer class="flex shrink-0 text-text-tertiary" [iconName]="'calendar'" [iconColor]="'currentColor'" [size]="16" />
+      Date
+    </span>
     <input
       type="date"
       [formField]="expenseForm.date"
@@ -60,10 +63,13 @@
   </label>
   <!-- Expense Date -->
 
-  <!-- Expense Merchant -->
+  <!-- Expense Paid To (merchant) -->
   <div class="flex flex-col gap-1.5">
     <div class="flex items-center justify-between gap-2">
-      <label for="expense-merchant" class="text-[13px] text-text-secondary">Expense Merchants</label>
+      <label for="expense-merchant" class="flex items-center gap-1.5 text-[13px] text-text-secondary">
+        <app-icon-renderer class="flex shrink-0 text-text-tertiary" [iconName]="'users'" [iconColor]="'currentColor'" [size]="16" />
+        Paid To
+      </label>
       <button
         type="button"
         [attr.aria-pressed]="openCreationForm() === 'merchant'"
@@ -71,7 +77,7 @@
         class="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary-selected focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/12"
       >
         <app-icon-renderer [iconName]="'plus'" [iconColor]="'currentColor'" [size]="14" />
-        Create Merchant
+        Create Paid To
       </button>
     </div>
       <select
@@ -79,7 +85,7 @@
         [formField]="expenseForm.merchantId"
         class="h-10 rounded-md border border-border-medium bg-bg-surface px-3 text-sm text-text-primary focus:border-primary focus:ring-4 focus:ring-primary/12 focus:outline-none"
       >
-        <option value="" disabled hidden>Select a Merchant</option>
+        <option value="" disabled hidden>Select who you paid</option>
         @for(merchant of merchants.value(); track merchant.id)
         {
           <option [value]="merchant.id">
@@ -88,12 +94,15 @@
         }
       </select>
   </div>
-  <!-- Expense Merchant -->
+  <!-- Expense Paid To (merchant) -->
 
   <!-- Expense Account -->
   <div class="flex flex-col gap-1.5">
     <div class="flex items-center justify-between gap-2">
-      <label for="expense-account" class="text-[13px] text-text-secondary">Expense Account</label>
+      <label for="expense-account" class="flex items-center gap-1.5 text-[13px] text-text-secondary">
+        <app-icon-renderer class="flex shrink-0 text-text-tertiary" [iconName]="'wallet'" [iconColor]="'currentColor'" [size]="16" />
+        Account
+      </label>
       <button
         type="button"
         [attr.aria-pressed]="openCreationForm() === 'account'"
@@ -123,7 +132,10 @@
   <!-- Expense PaymentMethod -->
   <div class="flex flex-col gap-1.5">
     <div class="flex items-center justify-between gap-2">
-      <label for="expense-payment-method" class="text-[13px] text-text-secondary">Expense Payment Method</label>
+      <label for="expense-payment-method" class="flex items-center gap-1.5 text-[13px] text-text-secondary">
+        <app-icon-renderer class="flex shrink-0 text-text-tertiary" [iconName]="'credit-card'" [iconColor]="'currentColor'" [size]="16" />
+        Payment Method
+      </label>
       <button
         type="button"
         [attr.aria-pressed]="openCreationForm() === 'payment'"
@@ -153,7 +165,10 @@
   <!-- Expense Category -->
   <div class="flex flex-col gap-1.5">
     <div class="flex items-center justify-between gap-2">
-      <span id="expense-category-label" class="text-[13px] text-text-secondary">Expense Category</span>
+      <span id="expense-category-label" class="flex items-center gap-1.5 text-[13px] text-text-secondary">
+        <app-icon-renderer class="flex shrink-0 text-text-tertiary" [iconName]="'tag'" [iconColor]="'currentColor'" [size]="16" />
+        Category
+      </span>
       <button
         type="button"
         [attr.aria-pressed]="openCreationForm() === 'category'"
@@ -175,7 +190,10 @@
   <!-- Expense Notes -->
   <label class="flex flex-col gap-1.5 border-t border-border-light pt-3">
     <span class="flex items-center justify-between text-[13px] text-text-secondary">
-      Notes
+      <span class="flex items-center gap-1.5">
+        <app-icon-renderer class="flex shrink-0 text-text-tertiary" [iconName]="'file-text'" [iconColor]="'currentColor'" [size]="16" />
+        Notes
+      </span>
       <span class="text-xs text-text-tertiary">{{ expenseFormModel().notes.length }}/{{ notesMaxLength }}</span>
     </span>
     <textarea
@@ -219,9 +237,9 @@
     }
     @case('merchant'){
       <app-quick-create-form
-        label="Merchant"
+        label="Paid To"
         subtitle="Add who you paid for this expense."
-        info="Merchants can be a store, a service or a person (e.g., Carrefour, Netflix, a friend)."
+        info="Who you paid: a store, a service or a person (e.g., Carrefour, Netflix, a friend)."
         [saveNew]="createMerchant"
         (created)="handleNewMerchantCreation($event)"
         (closed)="onQuickCreateClosed()"

@@ -65,6 +65,7 @@ Reglas:
 ```
 --color-success: #22C55E / --color-success-soft: #DCFCE7
 --color-danger:  #EF4444 / --color-danger-soft:  #FEE2E2
+--color-danger-text: #B91C1C   → texto de error sobre blanco (validación de campos). Agregado 2026-12-08: #EF4444 sobre blanco da 3.8:1, por debajo de AA para texto; este da 6.5:1
 --color-warning: #F59E0B / --color-warning-soft: #FEF3C7
 ```
 
@@ -230,6 +231,8 @@ Se cierran con click afuera (`host: { '(document:click)': … }`) y con Escape (
 - Item de navegación: `h-11 rounded-[10px] px-3 gap-3 text-sm`, ícono de 20px, estados según la tabla de Estados de interacción.
 
 **Topbar**: no es card. Es una fila `flex items-center gap-4` sobre el canvas con dos controles sueltos, cada uno con su propia card compacta: la búsqueda (`max-w-md flex-1`) a la izquierda y el selector de mes (`ml-auto`) a la derecha.
+
+**Menú de usuario** *(decidido 2026-12-12, US B.3.6; por construir)*: último control de la topbar, en el extremo derecho. El disparador es **solo el avatar** (foto de Google, o iniciales si no hay), circular, dentro de una card compacta del mismo alto que los demás controles (`h-10`); sin nombre ni chevron, para no sumar ruido visual (criterio Apple: mostrar lo mínimo y llevar lo secundario al menú). Lleva `aria-label` ("Account menu"), `aria-haspopup="menu"` y `aria-expanded`. Abre un dropdown alineado a la derecha, con el estilo de "Dropdowns / Popovers" pero con `shadow-lg` en vez de `shadow-md` (pedido del usuario 2026-12-12: se superpone a la grilla y necesita separarse más): nombre (`text-sm font-medium`, truncado) y email (`text-[13px] text-text-secondary`, truncado) arriba, separador `border-t border-border-light`, y la acción "Sign out".
 
 **Selector de mes**: trigger con forma de input, como control suelto (`h-10 rounded-md border border-border-light shadow-sm px-3 gap-3`): ícono calendario 20px `text-text-secondary`, label `text-md font-medium` (formato `"October 2023"`), chevron 16px `text-text-tertiary` que rota 180° al abrir. Abre un dropdown con los meses (más reciente primero).
 
