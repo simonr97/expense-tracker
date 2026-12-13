@@ -18,6 +18,14 @@ export class AuthService {
     return this.currentUser() != null;
   });
 
+  // Who is signed in (the user's id, or null when nobody is). Data resources read this, not currentUser:
+  // a computed only notifies when its value changes (===), so it changes when the person changes, not when
+  // their profile does (name, picture). Signing out or switching accounts empties and reloads the data;
+  // editing the profile doesn't.
+  readonly userId = computed(() => {
+    return this._currentUser()?.id ?? null;
+  });
+
   async loginWithGoogle(credential: string): Promise<UserProfile> {
     const googleUser = await firstValueFrom(
       this.http.post<UserProfile>(`${environment.apiUrl}/auth/google`, { credential }),
