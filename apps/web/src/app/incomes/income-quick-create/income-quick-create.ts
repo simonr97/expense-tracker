@@ -6,7 +6,7 @@ import { Account, AccountForm } from '../../accounts/accounts.model';
 import { IncomePreview, IncomesForm } from '../incomes.model';
 import { form, FormField, min, required } from '@angular/forms/signals';
 import { DialogRef } from '@angular/cdk/dialog';
-import { Incomes } from '../incomes';
+import { IncomesService } from '../incomes';
 import { IncomePreviewCard } from '../income-preview-card/income-preview-card';
 
 function emptyIncomeForm(): IncomesForm {
@@ -27,7 +27,7 @@ function emptyIncomeForm(): IncomesForm {
 })
 export class IncomeQuickCreate {
   private readonly accountService = inject(AccountsService);
-  private readonly incomeService = inject(Incomes)
+  private readonly incomeService = inject(IncomesService)
   dialogRef = inject(DialogRef)
 
   accounts = this.accountService.getAccounts;

@@ -5,7 +5,7 @@ import { catchError, firstValueFrom, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 @Service()
-export class Auth {
+export class AuthService {
   private readonly http = inject(HttpClient);
 
   private readonly _currentUser = signal<UserProfile | null | undefined>(undefined);
