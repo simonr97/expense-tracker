@@ -28,7 +28,7 @@
           ><span class="lg:block">went.</span>
         </h1>
         <p
-          class="mt-6 max-w-[30rem] text-[clamp(1rem,1.15vw,1.375rem)] leading-relaxed text-text-secondary lg:mt-[clamp(1.5rem,2.4vh,2.5rem)]"
+          class="mt-6 max-w-120 text-[clamp(1rem,1.15vw,1.375rem)] leading-relaxed text-text-secondary lg:mt-[clamp(1.5rem,2.4vh,2.5rem)]"
         >
           Track income and expenses, see what you spend by category, and check what’s left in pesos and dollars.
         </p>
@@ -61,7 +61,7 @@
         @if (errorMessage(); as message) {
           <p
             role="alert"
-            class="mt-4 max-w-[30rem] rounded-md bg-danger-soft px-3 py-2.5 text-sm font-medium text-text-primary"
+            class="mt-4 max-w-120 rounded-md bg-danger-soft px-3 py-2.5 text-sm font-medium text-text-primary"
           >
             {{ message }}
           </p>
@@ -69,7 +69,7 @@
       </div>
 
       <!-- ===== Email form (replaces title, subtitle and buttons) ===== -->
-      <div [hidden]="!showEmailForm()" class="flex w-full max-w-[26rem] flex-col">
+      <div [hidden]="!showEmailForm()" class="flex w-full max-w-104 flex-col">
         <button
           type="button"
           (click)="backToOptions()"
@@ -175,18 +175,18 @@
   </section>
 
   <!-- Right column: Overview preview on the canvas color, centered, aspect ratio kept (width-driven, height auto).
-       Temporary image cropped from the design reference until a real high-resolution Overview capture exists. -->
+       Overview mockup in a browser window (1646×934, WebP), cropped to the window so no backdrop shows around it. -->
   <section
     aria-label="GastoPro preview"
     class="flex items-center justify-center bg-bg-app px-6 py-10 sm:px-10 lg:px-[clamp(2rem,4.5vw,5.5rem)] lg:py-12"
   >
     <img
-      ngSrc="images/overview-preview.png"
-      width="604"
-      height="340"
+      ngSrc="images/overview-preview.webp"
+      width="1646"
+      height="934"
       priority
-      alt="GastoPro Overview: monthly income and spending, spending over time and by category, and recent transactions."
-      class="h-auto w-full max-w-[72rem] rounded-lg border border-border-light shadow-lg"
+      alt="GastoPro Overview: total income, total expenses and balance for the month, expenses by day and by category, and recent expenses."
+      class="h-auto w-full max-w-6xl rounded-lg border border-border-light shadow-lg"
     />
   </section>
 </main>

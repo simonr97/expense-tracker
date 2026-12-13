@@ -677,6 +677,22 @@ Origen: el usuario quiere elegir en qué moneda es cada gasto (e ingreso). **Reg
     - Probado en el navegador: sin sesión → `/login`; login → `/`; con sesión, `/login` → `/`; cookie borrada en uso → `/login`.
   - **Hecho también:** menú de usuario en la topbar con "Sign out" (US B.3.6), y se quitó `enableCors` de la API: con el proxy de desarrollo y el rewrite de Vercel las peticiones son del mismo origen.
 
+**Pendiente para mergear el PR #4 (Epic O), planificado para la próxima sesión (después del 2026-12-12).** No mergear antes de completar esto: mergear sin la migración y las variables tira producción (pasó con el PR #2).
+1. Neon: crear un branch de backup de la base.
+2. Correr `backfill-owner` y después `prisma migrate deploy` (primero en staging).
+3. Vercel: variables `GOOGLE_CLIENT_ID` y `ALLOWED_EMAILS` (y `OWNER_EMAIL` donde corra el backfill); que no exista `AUTH_DEV_USER_EMAIL`.
+4. Google Cloud: agregar el dominio de producción como origen autorizado del Client ID.
+5. Verificar que en producción la web llame a la API solo por el rewrite de Vercel (`/api/...`): sin CORS, una URL directa a la API falla.
+6. Pasar el PR a "ready", mergear y verificar en producción (login, `/auth/me`, carga de gastos, sign out).
+
+**Decisión (2026-12-13, del usuario): abrir el registro a cualquiera, sin lista de invitados**, para compartir el link sin tener que administrar quién entra. **Orden acordado:** primero el deploy con `ALLOWED_EMAILS` (para verificar producción sin exponer a nadie), y la lista se quita recién después de:
+1. Pruebas de aislamiento (US O.3.2): con desconocidos, un error de filtrado expone datos financieros de otra persona.
+2. Límite de peticiones con `@nestjs/throttler`, sobre todo en `/auth/google` (plan gratuito de Neon: un script podría llenar la base).
+3. Cabeceras de seguridad con `helmet` (punto 6 de la línea base de seguridad).
+4. Google Cloud: pasar la pantalla de consentimiento de "Testing" a "In production"; en "Testing" solo entran los usuarios de prueba cargados ahí. Con permisos básicos (email y perfil) no debería pedir verificación.
+- Al abrir: que abrirlo sea una decisión explícita (por ejemplo, una variable de "registro abierto" en Vercel), no que `ALLOWED_EMAILS` vacía abra la app. Hoy vacía hace que la API no arranque (ante la duda, cierra); se mantiene ese criterio.
+- También conviene, al tener datos de terceros: una política de privacidad corta, una forma de borrar la cuenta y sus datos, y el cron de limpieza de sesiones vencidas.
+
 ### Feature O.5 — Cuentas propias (email y contraseña) y unión con Google *(agregada 2026-11-22, pedida por el usuario)*
 **Decisión (2026-11-22):** primero el login con Google (O.2/O.4) y después las cuentas propias, con **unión** entre las dos formas de entrar y **código compartido** entre ellas. Se hace después del aislamiento (O.3) y del login con Google, para no agrandar la parte más riesgosa. **Pendiente de decidir:** si entra en Alpha 1.0 o después (si queda afuera, los probadores de la alfa necesitan cuenta de Google).
 - **Diseño de código compartido:** cada forma de entrar solo **verifica la identidad** y devuelve el usuario (Google: verifica el ID token; cuenta propia: verifica email y contraseña). Todo lo demás es común: crear o buscar el `User` (con su "Cash" en la misma transacción), abrir la sesión (cookie con ID aleatorio, hash en la base), el guard, `@CurrentUser()`, `GET /auth/me`, logout y el límite de intentos. Las sesiones y el aislamiento no dependen de cómo entró el usuario.
