@@ -1,63 +1,73 @@
 import { SelectedYearMonth } from '../shared/selected-year-month/selected-year-month';
 import { HttpClient, httpResource } from '@angular/common/http';
-import { computed, inject, Service, signal } from '@angular/core';
+import { computed, inject, linkedSignal, Service } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { Expense, ExpenseDateRange, ExpenseFormModel } from './expenses.model';
+import { AuthService } from '../auth/auth';
 
 @Service()
 export class ExpensesService {
-
   private readonly http = inject(HttpClient);
 
-  private selectedYearMonthService = inject(SelectedYearMonth)
+  private readonly authService = inject(AuthService);
 
-  private readonly selectedRowId = signal<string | undefined>(undefined);
+  private readonly selectedYearMonthService = inject(SelectedYearMonth);
 
-  readonly selectedId = this.selectedRowId.asReadonly()
+  // Selected grid row. Set by hand when a row is clicked; cleared when the signed-in user changes,
+  // so a new account never starts with the previous account's selection.
+  private readonly selectedRowId = linkedSignal<string | null, string | undefined>({
+    source: this.authService.userId,
+    computation: () => undefined,
+  });
+  readonly selectedId = this.selectedRowId.asReadonly();
 
-  readonly expensesOfMonth = computed(()=>{
+  modifySelectedRowId = (id: string | undefined) => this.selectedRowId.set(id);
+
+  readonly expensesOfMonth = computed(() => {
     const resource = this.getExpensesByYearMonth;
     return resource.hasValue() ? resource.value() : [];
-  })
+  });
 
-  modifySelectedRowId = (id:string|undefined) => this.selectedRowId.set(id);
-
-  selectExpense = computed(()=>{
-
-    const id = this.selectedRowId()
-    if(!id) return undefined;
-
-    return this.expensesOfMonth().find(e => e.id === id)
-
-  })
+  selectExpense = computed(() => {
+    const id = this.selectedRowId();
+    return this.expensesOfMonth().find((e) => e.id === id) ?? undefined;
+  });
 
   //--------------- HTTP GET ---------------
   //getExpenses = httpResource<Expense[]>(()=>`${environment.apiUrl}/expenses`)
 
-  getDateRange = httpResource<ExpenseDateRange>(()=>`${environment.apiUrl}/expenses/date-range`)
+  // Each resource reads userId even though the URL doesn't use it (the server knows the user from the
+  // session cookie). Reading it makes the user a dependency: with no user the resource requests nothing and
+  // drops its data; when the user changes it requests again. Without it, data from the previous account
+  // stays in memory after signing out. Don't remove it as "unused".
 
-  getExpensesByYearMonth = httpResource<Expense[]>(()=>{
+  getDateRange = httpResource<ExpenseDateRange>(() => {
+    if (!this.authService.userId()) return;
+    return `${environment.apiUrl}/expenses/date-range`;
+  });
+
+  getExpensesByYearMonth = httpResource<Expense[]>(() => {
     const yearMonth = this.selectedYearMonthService.yearMonth();
-    if(!yearMonth) return;
-    return {url:`${environment.apiUrl}/expenses/by-year-month`,params:{yearMonth}}
-  })
+    if (!yearMonth || !this.authService.userId()) return;
+    return { url: `${environment.apiUrl}/expenses/by-year-month`, params: { yearMonth } };
+  });
   //--------------- HTTP GET ---------------
 
   //--------------- HTTP POST ---------------
-  postExpense(newExpense: ExpenseFormModel){
-    return this.http.post<Expense>(`${environment.apiUrl}/expenses`,newExpense)
+  postExpense(newExpense: ExpenseFormModel) {
+    return this.http.post<Expense>(`${environment.apiUrl}/expenses`, newExpense);
   }
   //--------------- HTTP POST ---------------
 
   //--------------- HTTP DELETE ---------------
-  deleteExpense(id:string){
-    return this.http.delete<Expense>(`${environment.apiUrl}/expenses/${id}`)
+  deleteExpense(id: string) {
+    return this.http.delete<Expense>(`${environment.apiUrl}/expenses/${id}`);
   }
   //--------------- HTTP DELETE ---------------
 
   //--------------- HTTP PATCH ---------------
-  updateExpense(id:string, updateExpense: ExpenseFormModel){
-    return this.http.patch<Expense>(`${environment.apiUrl}/expenses/${id}`,updateExpense)
+  updateExpense(id: string, updateExpense: ExpenseFormModel) {
+    return this.http.patch<Expense>(`${environment.apiUrl}/expenses/${id}`, updateExpense);
   }
   //--------------- HTTP PATCH ---------------
 }

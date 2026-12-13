@@ -1,5 +1,5 @@
 import { Component, inject, signal, computed } from '@angular/core';
-import { Auth } from '../../auth/auth';
+import { AuthService } from '../../auth/auth';
 import { Router } from '@angular/router';
 import { IconRenderer } from '../../shared/icon-renderer/icon-renderer';
 
@@ -14,7 +14,7 @@ import { IconRenderer } from '../../shared/icon-renderer/icon-renderer';
   },
 })
 export class UserMenu {
-  private readonly authService = inject(Auth);
+  private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
   currentUser = this.authService.currentUser;

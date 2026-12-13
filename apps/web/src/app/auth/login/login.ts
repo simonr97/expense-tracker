@@ -1,4 +1,4 @@
-import { Auth } from '../auth';
+import { AuthService } from '../auth';
 import {
   Component,
   inject,
@@ -27,7 +27,7 @@ interface EmailSignInModel {
   styleUrl: './login.css',
 })
 export class Login {
-  private readonly authService = inject(Auth);
+  private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
 
