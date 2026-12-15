@@ -13,6 +13,7 @@ import { IncomesModule } from './incomes/incomes.module';
 import { PaymentMethodsModule } from './payment-methods/payment-methods.module';
 import { AuthModule } from './auth/auth.module';
 import { CurrentUserGuard } from './auth/current-user.guard';
+import { SummaryModule } from './summary/summary.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { CurrentUserGuard } from './auth/current-user.guard';
     IncomesModule,
     PaymentMethodsModule,
     AuthModule,
+    SummaryModule,
   ],
   controllers: [AppController],
   providers: [
