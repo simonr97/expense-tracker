@@ -322,13 +322,13 @@ título:   text-sm font-semibold text-text-primary
 monto:    text-[24px] font-semibold leading-tight + pastilla de moneda (rounded-full bg-bg-muted px-2 py-0.5 text-[11px] font-medium text-text-secondary)
 footer:   mt-auto border-t border-border-light pt-3 text-xs; "vs. <mes anterior>" en text-text-tertiary + una comparación por moneda
 ```
-- **Tiles:** Income `trending-up` sobre `bg-success-soft text-success`; Expenses `trending-down` sobre `bg-danger-soft text-danger`; Net `scale` sobre `bg-primary-soft text-primary`; categoría: `CategoryAvatar` md (48px). Ícono de 24px.
+- **Tiles:** Income `trending-up` sobre `bg-success-soft text-success`; Expenses `trending-down` sobre `bg-danger-soft text-danger`; Net `scale` sobre `bg-primary-selected text-primary` (2026-12-16: `bg-primary-soft` casi no se distinguía del blanco); categoría: `CategoryAvatar` md (48px). Ícono de 24px.
 - **Una línea por moneda;** ARS y USD nunca se suman. El Net negativo va en `text-danger-text` (el "−" del formatter conserva el significado sin el color).
 - **Tamaño fijo:** la zona de montos reserva dos monedas (`min-h-16`); con una sola, la línea queda centrada. El footer va abajo (`mt-auto`), así las divisorias quedan alineadas.
 - **Comparaciones del footer:** Income y Expenses en % ("+12% (ARS)"); Net en diferencia de plata ("+$ 150.000,00"), porque el Net puede ser negativo o 0. Sin datos del mes anterior: "No data (USD)" en `text-text-tertiary`.
 - **Flecha de 14px:** la dirección sigue al valor (`arrow-up` / `arrow-down` / `equal`); el color dice si es bueno: `text-success` / `text-danger` / `text-text-tertiary`. Ingresos y Net que suben son buenos; gastos que suben son malos. Es decorativa (`aria-hidden`): el texto queda en `text-text-secondary` y su signo lleva el significado (el verde no llega a contraste AA como texto).
 - **Categoría:** nombre en pastilla con los tonos de la categoría (`color-calculation.ts`), "N expenses" debajo; footer "By number of expenses this month".
-- Pendiente: estado de carga (placeholders del mismo alto) y de error.
+- **Carga** (solo la primera, sin datos todavía; en un `reload()` quedan los números viejos): dos barras `h-7 animate-pulse rounded-sm bg-border-medium motion-reduce:animate-none` en la zona de montos, `aria-hidden` (2026-12-16: `bg-bg-muted` era demasiado tenue). **Error:** "Couldn't load" en `text-text-tertiary`, mismo `min-h-16`.
 
 ## Modal Add Expense *(decidido 2026-11-01; layout de dos columnas y estado del panel implementados, compila, sin verificar visualmente; F.3.1 a F.3.6)*
 Las imágenes de referencia del modal son **guía de composición**; los valores (colores, tipografía, radios, labels) salen de este documento.

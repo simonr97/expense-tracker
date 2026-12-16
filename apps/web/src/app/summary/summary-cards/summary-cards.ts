@@ -5,7 +5,10 @@ import { formatAmount } from '../../shared/field-formatter';
 import { IconRenderer } from '../../shared/icon-renderer/icon-renderer';
 import { CategoryAvatar } from '../../categories/category-avatar/category-avatar';
 import { SelectedYearMonth } from '../../shared/selected-year-month/selected-year-month';
-import { colorCalculationBackground, colorCalculationForeground } from '../../shared/color-calculation';
+import {
+  colorCalculationBackground,
+  colorCalculationForeground,
+} from '../../shared/color-calculation';
 
 type Currency = CurrencyTotal['currency'];
 type Trend = 'up' | 'down' | 'flat';
@@ -95,7 +98,10 @@ function toLines(
 // Net (income − expenses) per currency of one period, as numbers. Only currencies with movements in the
 // period appear; when a currency has movements on one side only, the other side counts as 0.
 function netByCurrency(incomes: CurrencyTotal[], expenses: CurrencyTotal[]): Map<Currency, number> {
-  const currencies = new Set([...incomes.map((i) => i.currency), ...expenses.map((e) => e.currency)]);
+  const currencies = new Set([
+    ...incomes.map((i) => i.currency),
+    ...expenses.map((e) => e.currency),
+  ]);
 
   return new Map(
     [...currencies].map((currency): [Currency, number] => {
