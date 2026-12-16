@@ -22,7 +22,10 @@ export class IconRenderer {
       const name = this.iconName();
       (async () => {
         const icon = await lucideDynamicIconImports[name as keyof typeof lucideDynamicIconImports]?.();
-        this.resolvedIcon.set((icon as any)?.default ?? icon);
+        // Each dynamic import is an ES module whose default export is the icon; an unknown name gives undefined.
+        // @lucide/icons types `name` as optional, @lucide/angular requires it: fall back to the requested name.
+        const data = icon?.default;
+        this.resolvedIcon.set(data ? { ...data, name: data.name ?? name } : null);
       })();
     });
   }

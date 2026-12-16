@@ -13,6 +13,8 @@
   <app-sidebar class="row-span-2 mr-4 min-h-0" />
   <app-topbar class="col-span-2" />
   <main class="flex min-h-0 min-w-0 flex-col gap-4">
+    <!-- shrink-0: the cards keep their height and the grid (flex-1 min-h-0) takes what is left. -->
+    <app-summary-cards class="shrink-0" />
     <app-expenses-grid class="min-h-0 flex-1" />
     <!-- Outlet for the routes inside the app (child routes of Layout).
          hidden: the empty outlet would still take a gap-4 below the grid. Routed components render as its siblings. -->

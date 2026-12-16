@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { CreateExpenseDTO } from './dto/create-expense-dto';
 import { ExpensesService } from './expenses.service';
-import { GetExpenseDTO } from './dto/get-expense-dto';
+import { YearMonthQueryDTO } from '../common/year-month-query.dto';
 import { argentinaMonthRange } from '../common/argentina-date';
 import { UpdateExpenseDTO } from './dto/update-expense-dto';
 import { CurrentUser } from '../auth/current-user.decorator';
@@ -41,7 +41,7 @@ export class ExpensesController {
 
   @Get('by-year-month')
   async getExpensesByYearMonth(
-    @Query() query: GetExpenseDTO,
+    @Query() query: YearMonthQueryDTO,
     @CurrentUser() user: AuthUser,
   ) {
     const { start, end } = argentinaMonthRange(query.yearMonth);
