@@ -25,6 +25,7 @@ import { Category } from '../../categories/categories.model';
 import { formatISODate } from '../../shared/field-formatter';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { ConfirmDialogData } from '../../shared/confirm-dialog/confirm-dialog.model';
+import { SummaryService } from '../../summary/summary';
 
 // A function, not a const, so each call returns a fresh object (and a future "today" default is computed at call time).
 function emptyExpenseForm(): ExpenseFormModel {
@@ -64,8 +65,10 @@ export class ExpenseForm {
   private readonly accountService = inject(AccountsService);
   private readonly merchantService = inject(MerchantsService);
   private readonly paymentMethodService = inject(PaymentMethodsService);
+  private readonly summaryService = inject(SummaryService);
 
   expensesByYearMonth = this.expensesService.getExpensesByYearMonth;
+  summary = this.summaryService.getSummary;
   dateRange = this.expensesService.getDateRange;
   categories = this.categoryService.getCategories;
   accounts = this.accountService.getAccounts;
@@ -155,6 +158,7 @@ export class ExpenseForm {
       next: (response) => {
         this.savingExpense.set(false);
         this.expensesByYearMonth.reload();
+        this.summary.reload();
         this.dateRange.reload();
         this.dialogRef.close();
         console.log('Expense created or updated: ', response);

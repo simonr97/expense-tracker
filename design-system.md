@@ -313,6 +313,23 @@ tamaños:       input() con opciones fijas — sm 32px (ícono 16) / md 48px (í
 - **Accesibilidad:** objetivo: `input()` opcional de etiqueta; con etiqueta → `role="img"` + `aria-label`, sin etiqueta → `aria-hidden="true"` (caso habitual: el nombre ya está al lado). **Hoy siempre es `aria-hidden="true"`; el `input()` de etiqueta está pendiente.**
 - Revisar contraste del ícono en colores claros (amarillo).
 
+## Summary cards *(decidido 2026-12-15 a partir de una referencia del usuario; implementado en `summary/summary-cards`, compila, revisado por el usuario en pantalla)*
+Cuatro cards padre arriba de la tabla: Total income, Total expenses, Net balance y Most used category. Grilla `grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-4`: bajan a 2 o 1 por fila solo si no entran.
+```
+card:     flex flex-col gap-4 rounded-lg border border-border-light bg-bg-surface p-5 shadow-sm
+cuerpo:   tile 48px a la izquierda (rounded-md, aria-hidden) + columna con título y montos
+título:   text-sm font-semibold text-text-primary
+monto:    text-[24px] font-semibold leading-tight + pastilla de moneda (rounded-full bg-bg-muted px-2 py-0.5 text-[11px] font-medium text-text-secondary)
+footer:   mt-auto border-t border-border-light pt-3 text-xs; "vs. <mes anterior>" en text-text-tertiary + una comparación por moneda
+```
+- **Tiles:** Income `trending-up` sobre `bg-success-soft text-success`; Expenses `trending-down` sobre `bg-danger-soft text-danger`; Net `scale` sobre `bg-primary-soft text-primary`; categoría: `CategoryAvatar` md (48px). Ícono de 24px.
+- **Una línea por moneda;** ARS y USD nunca se suman. El Net negativo va en `text-danger-text` (el "−" del formatter conserva el significado sin el color).
+- **Tamaño fijo:** la zona de montos reserva dos monedas (`min-h-16`); con una sola, la línea queda centrada. El footer va abajo (`mt-auto`), así las divisorias quedan alineadas.
+- **Comparaciones del footer:** Income y Expenses en % ("+12% (ARS)"); Net en diferencia de plata ("+$ 150.000,00"), porque el Net puede ser negativo o 0. Sin datos del mes anterior: "No data (USD)" en `text-text-tertiary`.
+- **Flecha de 14px:** la dirección sigue al valor (`arrow-up` / `arrow-down` / `equal`); el color dice si es bueno: `text-success` / `text-danger` / `text-text-tertiary`. Ingresos y Net que suben son buenos; gastos que suben son malos. Es decorativa (`aria-hidden`): el texto queda en `text-text-secondary` y su signo lleva el significado (el verde no llega a contraste AA como texto).
+- **Categoría:** nombre en pastilla con los tonos de la categoría (`color-calculation.ts`), "N expenses" debajo; footer "By number of expenses this month".
+- Pendiente: estado de carga (placeholders del mismo alto) y de error.
+
 ## Modal Add Expense *(decidido 2026-11-01; layout de dos columnas y estado del panel implementados, compila, sin verificar visualmente; F.3.1 a F.3.6)*
 Las imágenes de referencia del modal son **guía de composición**; los valores (colores, tipografía, radios, labels) salen de este documento.
 
@@ -357,15 +374,15 @@ acciones:   Cancel (secundario) a la izquierda, Create (primario) a la derecha, 
 - "…" es un **botón** aparte (no una opción), `aria-label="More icons"`; el catálogo completo queda para más adelante.
 - Debajo, vista previa de la categoría con `CategoryBadge`.
 
-## Formato de valores *(decidido 2026-11-01; locale de los montos reabierto)*
-> **Decisión abierta:** el código ya usa `'es'` para los montos y `'en'` para la fecha; no está cerrado. Opciones evaluadas: `'es'` (`45.500,00 ARS` / `45.500,00 US$`; no agrupa números de 4 cifras: `1500,00`), `'es-AR'` (`$ 45.500,00` / `US$ 45.500,00`) y `'en'` con `currencyDisplay: 'code'` (`ARS 45,500.00` / `USD 45,500.00`). Hasta decidir, lo de abajo describe el criterio original.
+## Formato de valores *(decidido 2026-11-01; locale de los montos cerrado 2026-12-13)*
+> **Decidido 2026-12-13: los montos usan `'es-AR'`** (`$ 45.500,00` / `US$ 45.500,00`), fijo, no el locale del navegador; la interfaz sigue en inglés y las fechas en `'en'`. Contexto anterior: el código usaba `'es'` para los montos y `'en'` para la fecha. Opciones evaluadas: `'es'` (`45.500,00 ARS` / `45.500,00 US$`; no agrupa números de 4 cifras: `1500,00`), `'es-AR'` (`$ 45.500,00` / `US$ 45.500,00`) y `'en'` con `currencyDisplay: 'code'` (`ARS 45,500.00` / `USD 45,500.00`).
 
-Locale **inglés** (`'en'` en el criterio original) por ahora:
-- Montos: `Intl.NumberFormat('en', { style: 'currency', currency })` → `ARS 45,500.00`. Formateador creado una sola vez.
+- Montos: `Intl.NumberFormat('es-AR', { style: 'currency', currency })` → `$ 45.500,00` / `US$ 45.500,00`. Formateador creado una sola vez.
 - Fechas: `dateStyle: 'medium'` → `Dec 10, 2023` (evita la ambigüedad día/mes).
 - Las validaciones y sus mensajes salen del código (por ejemplo `min 0.01`), no de los mockups.
 
 ## Charts
+*(2026-12-13)* Librería: **AG Charts Community**. Un gráfico nunca mezcla monedas: control segmentado chico ARS | USD en la cabecera del gráfico, por defecto la moneda con más movimientos del período.
 - **Donut**: un color por categoría. Centro: monto total, 22-24px, font-weight 700, label "Total" debajo.
 - **Bar**: barra inactiva `#CFE3FF`, barra activa `#0A84FF`, grid lines `#E5EAF1`, tooltip blanco con `shadow-sm`.
 - **Line**: línea `#0A84FF`, área bajo la curva `linear-gradient(to bottom, rgba(10,132,255,0.22), rgba(10,132,255,0.02))`, puntos `#0A84FF` con borde blanco 3px.
@@ -405,6 +422,6 @@ Tamaños: sm 16 / md 20 / lg 24 / xl 32.
 Color: pasar `[iconColor]="'currentColor'"` y controlar el color con clases de texto en el contenedor, para que siga los estados de interacción.
 
 ## Componentes del sistema
-Implementados: AddTransactionDialog, CategorySelect, ColorSwatchPicker, IconGridPicker, IncomeQuickCreate (2026-11-02, informados por el usuario), AppShell (parcial), Sidebar, Topbar, MonthSelector, SearchInput, CategoryBadge, ExpensesGrid (TransactionTable), ExpenseForm (dos columnas, 2026-11-01), CategoryQuickCreate, QuickCreateForm, CategoryAvatar y ExpensePreviewCard (2026-11-01, sin verificar visualmente).
-Pendientes: Callout compartido (hoy duplicado en cuatro lugares), banner de error del servidor, SummaryCard, ChartCard, TransactionRow, InspectorPanel, MobileBottomSheet, MobileTabBar.
+Implementados: AddTransactionDialog, CategorySelect, ColorSwatchPicker, IconGridPicker, IncomeQuickCreate (2026-11-02, informados por el usuario), AppShell (parcial), Sidebar, Topbar, MonthSelector, SearchInput, CategoryBadge, ExpensesGrid (TransactionTable), ExpenseForm (dos columnas, 2026-11-01), CategoryQuickCreate, QuickCreateForm, CategoryAvatar y ExpensePreviewCard (2026-11-01, sin verificar visualmente), SummaryCards (2026-12-15, falta carga/error).
+Pendientes: Callout compartido (hoy duplicado en cuatro lugares), banner de error del servidor, ChartCard, TransactionRow, InspectorPanel, MobileBottomSheet, MobileTabBar.
 Descartados: CreateNestedSubmenu (2026-11-01: la creación pasa a la columna derecha del modal) y PanelFrame (2026-11-01: cada formulario de creación lleva su propio encabezado y acciones).

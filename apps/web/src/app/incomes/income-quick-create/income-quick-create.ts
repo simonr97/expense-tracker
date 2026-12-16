@@ -8,30 +8,33 @@ import { form, FormField, min, required } from '@angular/forms/signals';
 import { DialogRef } from '@angular/cdk/dialog';
 import { IncomesService } from '../incomes';
 import { IncomePreviewCard } from '../income-preview-card/income-preview-card';
+import { SummaryService } from '../../summary/summary';
 
 function emptyIncomeForm(): IncomesForm {
   return {
-      description: '',
-      amount: 0,
-      date: '',
-      currency: 'ARS',
-      accountId:'',
-  }
+    description: '',
+    amount: 0,
+    date: '',
+    currency: 'ARS',
+    accountId: '',
+  };
 }
 
 @Component({
   selector: 'app-income-quick-create',
-  imports: [IconRenderer, QuickCreateForm,FormField,IncomePreviewCard],
+  imports: [IconRenderer, QuickCreateForm, FormField, IncomePreviewCard],
   templateUrl: './income-quick-create.html',
   styleUrl: './income-quick-create.css',
 })
 export class IncomeQuickCreate {
   private readonly accountService = inject(AccountsService);
-  private readonly incomeService = inject(IncomesService)
-  dialogRef = inject(DialogRef)
+  private readonly incomeService = inject(IncomesService);
+  private readonly summaryService = inject(SummaryService);
+  dialogRef = inject(DialogRef);
 
+  summary = this.summaryService.getSummary;
   accounts = this.accountService.getAccounts;
-  currencys = ['ARS','USD']
+  currencys = ['ARS', 'USD'];
 
   // Same pattern as ExpenseForm: one signal says which panel the right column shows.
   openCreationForm = signal<'account' | 'preview'>('preview');
@@ -42,43 +45,47 @@ export class IncomeQuickCreate {
   handleNewAccountCreation = (data: Account) => {
     this.accounts.reload();
     this.openCreationForm.set('preview');
-    this.incomeFormModel.update(model=>({...model,accountId:data.id}))
-  }
-  onQuickCreateClosed(){
+    this.incomeFormModel.update((model) => ({ ...model, accountId: data.id }));
+  };
+  onQuickCreateClosed() {
     this.openCreationForm.set('preview');
   }
 
   //--------------- FORM CREATION ---------------
-  incomeFormModel = signal<IncomesForm>(emptyIncomeForm())
-  incomeForm = form(this.incomeFormModel, f =>{
-    required(f.description),
-    required(f.amount),
-    required(f.currency),
-    required(f.date),
-    required(f.accountId),
-    min(f.amount,0.01,{message: 'amount should be a valid number(grater than or equal to 0.01)'})
-  })
+  incomeFormModel = signal<IncomesForm>(emptyIncomeForm());
+  incomeForm = form(this.incomeFormModel, (f) => {
+    required(f.description);
+    required(f.amount);
+    required(f.currency);
+    required(f.date);
+    required(f.accountId);
+    min(f.amount, 0.01, {
+      message: 'amount should be a valid number(grater than or equal to 0.01)',
+    });
+  });
   //--------------- FORM CREATION ---------------
 
   //--------------- FORM ONSUBMIT BEHAVIOUR ---------------
   onSubmitNewIncome(event: Event) {
-    this.savingIncome.set(true)
+    this.savingIncome.set(true);
     event.preventDefault();
     const newIncome = this.incomeFormModel();
-    console.log(newIncome)
+    console.log(newIncome);
     return this.incomeService.postIncomes(newIncome).subscribe({
-      next: (response)=>{
+      next: (response) => {
+        this.summary.reload();
         this.savingIncome.set(false);
-        this.dialogRef.close()
-        console.log('Income Created: ',response)
-      }, error:(err) =>{
+        this.dialogRef.close();
+        console.log('Income Created: ', response);
+      },
+      error: (err) => {
         this.savingIncome.set(false);
-        console.error('Failed to create Income: ',err)
-      }
-    })
+        console.error('Failed to create Income: ', err);
+      },
+    });
   }
   //--------------- FORM ONSUBMIT BEHAVIOUR ---------------
-  previewData = computed<IncomePreview>(()=>{
+  previewData = computed<IncomePreview>(() => {
     const form = this.incomeFormModel();
 
     const preview = {
@@ -86,14 +93,13 @@ export class IncomeQuickCreate {
       amount: form.amount,
       currency: form.currency,
       date: form.date,
-      account: this.resolveAccount(form.accountId)
-    }
+      account: this.resolveAccount(form.accountId),
+    };
 
     return preview;
-  })
+  });
 
   private resolveAccount(id: string): string | undefined {
-    return this.accounts.value()?.find((a)=>a.id === id)?.name;
+    return this.accounts.value()?.find((a) => a.id === id)?.name;
   }
-
 }
