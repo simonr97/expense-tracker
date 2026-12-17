@@ -6,7 +6,7 @@
     <app-category-avatar [category]="expense().category" size="lg" />
     <div class="flex min-w-0 flex-col gap-1">
       <p class="wrap-break-word text-base font-semibold text-text-primary">{{formattedExpense().description}}</p>
-      <p class="text-[24px] font-semibold leading-tight text-text-primary">{{formattedExpense().amount}}</p>
+      <p class="text-amount font-semibold leading-tight text-text-primary">{{formattedExpense().amount}}</p>
     </div>
   </div>
 
@@ -14,13 +14,13 @@
   <dl class="flex flex-col divide-y divide-border-light border-y border-border-light">
     <div class="flex items-center gap-3 py-2.5">
       <app-icon-renderer class="flex shrink-0 text-text-tertiary" [iconName]="'calendar'" [iconColor]="'currentColor'" [size]="16" />
-      <dt class="w-32 shrink-0 text-[13px] text-text-secondary">Date</dt>
+      <dt class="w-32 shrink-0 text-label text-text-secondary">Date</dt>
       <dd class="min-w-0 truncate text-sm text-text-primary">{{formattedExpense().date}}</dd>
     </div>
 
     <div class="flex items-center gap-3 py-2.5">
       <app-icon-renderer class="flex shrink-0 text-text-tertiary" [iconName]="'circle-check'" [iconColor]="'currentColor'" [size]="16" />
-      <dt class="w-32 shrink-0 text-[13px] text-text-secondary">Status</dt>
+      <dt class="w-32 shrink-0 text-label text-text-secondary">Status</dt>
       <dd class="min-w-0">
         <app-status-badge [status]="formattedExpense().status"/>
       </dd>
@@ -28,25 +28,25 @@
 
     <div class="flex items-center gap-3 py-2.5">
       <app-icon-renderer class="flex shrink-0 text-text-tertiary" [iconName]="'users'" [iconColor]="'currentColor'" [size]="16" />
-      <dt class="w-32 shrink-0 text-[13px] text-text-secondary">Paid To</dt>
+      <dt class="w-32 shrink-0 text-label text-text-secondary">Paid To</dt>
       <dd class="min-w-0 truncate text-sm text-text-primary">{{formattedExpense().merchant}}</dd>
     </div>
 
     <div class="flex items-center gap-3 py-2.5">
       <app-icon-renderer class="flex shrink-0 text-text-tertiary" [iconName]="'wallet'" [iconColor]="'currentColor'" [size]="16" />
-      <dt class="w-32 shrink-0 text-[13px] text-text-secondary">Account</dt>
+      <dt class="w-32 shrink-0 text-label text-text-secondary">Account</dt>
       <dd class="min-w-0 truncate text-sm text-text-primary">{{formattedExpense().account}}</dd>
     </div>
 
     <div class="flex items-center gap-3 py-2.5">
       <app-icon-renderer class="flex shrink-0 text-text-tertiary" [iconName]="'credit-card'" [iconColor]="'currentColor'" [size]="16" />
-      <dt class="w-32 shrink-0 text-[13px] text-text-secondary">Payment Method</dt>
+      <dt class="w-32 shrink-0 text-label text-text-secondary">Payment Method</dt>
       <dd class="min-w-0 truncate text-sm text-text-primary">{{formattedExpense().paymentMethod}}</dd>
     </div>
 
     <div class="flex items-center gap-3 py-2.5">
       <app-icon-renderer class="flex shrink-0 text-text-tertiary" [iconName]="'tag'" [iconColor]="'currentColor'" [size]="16" />
-      <dt class="w-32 shrink-0 text-[13px] text-text-secondary">Category</dt>
+      <dt class="w-32 shrink-0 text-label text-text-secondary">Category</dt>
       <dd class="min-w-0 text-sm text-text-primary">
         <app-category-badge [category]="formattedExpense().category" />
       </dd>
@@ -55,7 +55,7 @@
 
   <!-- Notes: larger block, keeps the user's line breaks -->
   <section class="flex flex-col gap-1.5" aria-labelledby="expense-detail-notes">
-    <h3 id="expense-detail-notes" class="text-[13px] text-text-secondary">Notes</h3>
+    <h3 id="expense-detail-notes" class="text-label text-text-secondary">Notes</h3>
     @if(formattedExpense().notes; as notes) {
       <p class="min-h-20 whitespace-pre-line wrap-break-word rounded-md bg-bg-surface-soft p-3 text-sm text-text-primary">
         {{notes}}

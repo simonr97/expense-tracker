@@ -52,7 +52,6 @@ export class QuickCreateForm {
       next: (response) =>{
         this.savingField.set(false);
         this.created.emit(response)
-        console.log(`${this.label()} created`,response)
       },error: (err) =>{
         this.savingField.set(false);
         err.status === 400 && this.errorMessage.set(err.error);

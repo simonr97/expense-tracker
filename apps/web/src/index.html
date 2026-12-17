@@ -6,6 +6,20 @@
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <!-- Theme before Angular starts (design system: "Tema oscuro"), so the light theme never flashes: the saved
+         choice, or the system's. The user menu changes it later. localStorage can throw (blocked storage). -->
+    <script>
+      (function () {
+        var theme = null;
+        try {
+          theme = localStorage.getItem('theme');
+        } catch (e) {}
+        if (theme !== 'dark' && theme !== 'light') {
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
     <!-- Google Identity Services (login button). async: it may still be loading when /login renders, so the
          login page finds it by id and waits for its load event. -->
     <script id="google-identity-script" src="https://accounts.google.com/gsi/client?hl=en" async></script>

@@ -53,7 +53,7 @@
         [attr.aria-selected]="isSelected"
         (click)="select(i)"
         (mouseenter)="activeIndex.set(i)"
-        class="flex cursor-pointer items-center justify-between gap-2 rounded-[10px] px-2 py-1.5"
+        class="flex cursor-pointer items-center justify-between gap-2 rounded-[0.625rem] px-2 py-1.5"
         [class.bg-primary-selected]="isSelected"
         [class.bg-bg-hover]="!isSelected && i === activeIndex()"
         [class.outline-2]="i === activeIndex()"
@@ -61,7 +61,7 @@
       >
         <app-category-badge [category]="category" />
         @if (isSelected) {
-          <app-icon-renderer class="flex shrink-0 text-primary" [iconName]="'check'" [iconColor]="'currentColor'" [size]="16" />
+          <app-icon-renderer class="flex shrink-0 text-primary-text" [iconName]="'check'" [iconColor]="'currentColor'" [size]="16" />
         }
       </li>
     }

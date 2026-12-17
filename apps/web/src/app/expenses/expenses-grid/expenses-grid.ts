@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ExpensesService } from '../expenses';
 import { ClientSideRowModelModule, ColDef, ModuleRegistry, RowSelectionModule, RowSelectionOptions, themeQuartz, SelectionChangedEvent, GetRowIdParams, GridApi, GridReadyEvent, CellStyleModule  } from 'ag-grid-community';
 import { AgGridAngular } from 'ag-grid-angular';
@@ -9,17 +9,29 @@ import { formatAmount, formatDate } from '../../shared/field-formatter';
 
 ModuleRegistry.registerModules([ClientSideRowModelModule,RowSelectionModule,CellStyleModule]);
 
+// Row and header heights in rem: the theme below and the grid height (gridHeightRem) both read them.
+const ROW_HEIGHT_REM = 2.75;
+const HEADER_HEIGHT_REM = 2.625;
+// Room for the loading / "no rows" overlay when the month has few expenses.
+const MIN_VISIBLE_ROWS = 4;
+// Slack for the horizontal scrollbar, which appears when the columns don't fit the width.
+const SCROLLBAR_SLACK_REM = 1;
+
 const gastoProGridTheme = themeQuartz.withParams({
-  backgroundColor: '#FFFFFF',
-  chromeBackgroundColor: '#F8FAFC',
-  borderColor: '#E5EAF1',
-  rowHoverColor: '#F1F6FF',
+  // Colors read the design tokens (AG Grid passes a string straight into its CSS), so the grid follows the light /
+  // dark theme with no extra code (design system: "Tema oscuro").
+  backgroundColor: 'var(--color-bg-surface)',
+  chromeBackgroundColor: 'var(--color-bg-surface-soft)',
+  borderColor: 'var(--color-border-light)',
+  rowHoverColor: 'var(--color-bg-hover)',
   // primary-selected: same as every other selected element (primary-soft was indistinguishable from hover).
-  selectedRowBackgroundColor: '#D6E9FF',
+  selectedRowBackgroundColor: 'var(--color-primary-selected)',
+  foregroundColor: 'var(--color-text-primary)',
   fontFamily: ['-apple-system', 'BlinkMacSystemFont', 'Inter', 'sans-serif'],
-  fontSize: 13,
-  rowHeight: 44,
-  headerHeight: 42,
+  // rem (13 / 44 / 42px at a 16px root) so the grid scales with the fluid root like the rest of the UI.
+  fontSize: '0.8125rem',
+  rowHeight: `${ROW_HEIGHT_REM}rem`,
+  headerHeight: `${HEADER_HEIGHT_REM}rem`,
   // The grid sits inside a parent card, which already provides the border.
   wrapperBorder: false,
 });
@@ -43,12 +55,23 @@ export class ExpensesGrid {
 
   protected readonly gridTheme = gastoProGridTheme;
 
+  // Height that fits every row (at least MIN_VISIBLE_ROWS). The layout caps it at the space left in the column.
+  protected readonly gridHeightRem = computed(() => {
+    const rows = Math.max(this.expensesOfMonth().length, MIN_VISIBLE_ROWS);
+    return HEADER_HEIGHT_REM + rows * ROW_HEIGHT_REM + SCROLLBAR_SLACK_REM;
+  });
+
+  // Same wording as the month band, instead of AG Grid's "No Rows To Show".
+  protected readonly localeText = { noRowsToShow: 'No expenses this month' };
+
   rowId = (params: GetRowIdParams<Expense>) => params.data.id
 
   columnDefs: ColDef<Expense>[] = [
     {field: 'description'},
     {
       field: 'amount',
+      // Wide enough for "US$ 1.234.567,89": AG Grid cuts what doesn't fit with "…", and a cut amount is false data.
+      minWidth: 160,
       valueGetter: (p)=>p.data? Number(p.data.amount): null,
       valueFormatter: (p)=>p.data? formatAmount(p.data.amount,p.data.currency) : '',
     },
@@ -83,6 +106,8 @@ export class ExpensesGrid {
 
   rowSelection: RowSelectionOptions = {
     mode: "singleRow",
+    // No checkbox column: it suggested multi-select and bulk actions that don't exist. Click or keyboard on the row.
+    checkboxes: false,
     enableClickSelection: true
   };
 

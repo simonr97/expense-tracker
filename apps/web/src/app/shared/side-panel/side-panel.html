@@ -1,5 +1,5 @@
 <aside
-  class="flex h-full flex-col gap-5 rounded-lg border border-border-light bg-bg-surface p-5 shadow-sm"
+  class="flex h-full flex-col gap-5 rounded-lg border border-border-light bg-bg-surface p-5 shadow-xs"
   [attr.aria-label]="title()"
 >
   <!-- Fixed header: title, close button and, optionally, content marked with `panelHeader` (e.g. the category avatar) -->
@@ -13,7 +13,7 @@
       type="button"
       aria-label="Close panel"
       (click)="onClosed()"
-      class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border-light text-text-secondary transition-colors hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/12"
+      class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border-light text-text-secondary transition-colors hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary"
     >
       <app-icon-renderer [iconName]="'x'" [iconColor]="'currentColor'" [size]="20" />
     </button>

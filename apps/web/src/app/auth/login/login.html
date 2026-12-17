@@ -1,10 +1,10 @@
-<!-- Login landing. Desktop (reference frame 1920×1080): two columns, access 38.5% | dashboard preview.
-     Small screens: one column, access first and the preview after. Outside the app shell (no sidebar/topbar). -->
-<main class="grid min-h-dvh grid-cols-1 lg:grid-cols-[38.5%_minmax(0,1fr)]">
-  <!-- Left column: brand on top, content vertically centered and left aligned. -->
+<!-- Login landing (design system: "Login", 2026-12-17). One centered column on white: brand on top, content vertically
+     centered and left aligned. No product mockup: the old one showed invented data and features that don't exist.
+     Outside the app shell (no sidebar/topbar). -->
+<main class="flex min-h-dvh justify-center bg-bg-surface">
   <section
     aria-labelledby="login-title"
-    class="flex flex-col bg-bg-surface px-6 py-8 sm:px-10 lg:px-[clamp(2.5rem,calc(6.67vw-2rem),6rem)] lg:py-[clamp(2rem,4vh,4.5rem)]"
+    class="flex w-full max-w-160 flex-col px-6 py-8 sm:px-10 lg:py-[clamp(2rem,4vh,4.5rem)]"
   >
     <!-- Brand: same logo square as the sidebar header. -->
     <div class="flex items-center gap-3">
@@ -28,15 +28,17 @@
           ><span class="lg:block">went.</span>
         </h1>
         <p
-          class="mt-6 max-w-120 text-[clamp(1rem,1.15vw,1.375rem)] leading-relaxed text-text-secondary lg:mt-[clamp(1.5rem,2.4vh,2.5rem)]"
+          class="mt-6 max-w-120 text-[clamp(1rem,1.15vw,1.375rem)] leading-relaxed text-pretty text-text-secondary lg:mt-[clamp(1.5rem,2.4vh,2.5rem)]"
         >
           Track income and expenses, see what you spend by category, and check what’s left in pesos and dollars.
         </p>
 
         <div class="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:mt-[clamp(2rem,3.4vh,3.25rem)]">
           <!-- Google Identity Services draws its own button inside this div (google.accounts.id.renderButton):
-               filled blue, "Continue with Google", 40px high. min-h-10 reserves the space while the script loads. -->
-          <div #googleButton class="flex min-h-10 min-w-58"></div>
+               filled blue, "Continue with Google", 40px high. min-h-10 reserves the space while the script loads.
+               scheme-light: in the dark theme the browser paints an opaque white box behind an iframe whose
+               color-scheme doesn't match the page's; Google's iframe is light. -->
+          <div #googleButton class="flex min-h-10 min-w-58 scheme-light"></div>
 
           <button
             #emailOptionButton
@@ -73,7 +75,7 @@
         <button
           type="button"
           (click)="backToOptions()"
-          class="-ml-1 flex w-fit items-center gap-1.5 rounded-sm px-1 py-0.5 text-sm font-medium text-text-secondary transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/12"
+          class="-ml-1 flex w-fit items-center gap-1.5 rounded-sm px-1 py-0.5 text-sm font-medium text-text-secondary transition-colors hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary"
         >
           <app-icon-renderer [iconName]="'arrow-left'" [iconColor]="'currentColor'" [size]="16" />
           Back to sign-in options
@@ -96,7 +98,7 @@
           @let emailField = emailForm.email();
           @let emailInvalid = emailField.touched() && emailField.invalid();
           <label class="flex flex-col gap-1.5">
-            <span class="text-[13px] text-text-secondary">Email</span>
+            <span class="text-label text-text-secondary">Email <span class="text-danger-text" aria-hidden="true">*</span></span>
             <input
               #emailInput
               type="email"
@@ -110,14 +112,14 @@
               [class.border-danger]="emailInvalid"
             />
             @if (emailInvalid) {
-              <span id="email-error" class="text-[13px] text-danger-text">{{ emailField.errors()[0]?.message }}</span>
+              <span id="email-error" class="text-label text-danger-text">{{ emailField.errors()[0]?.message }}</span>
             }
           </label>
 
           @let passwordField = emailForm.password();
           @let passwordInvalid = passwordField.touched() && passwordField.invalid();
           <div class="flex flex-col gap-1.5">
-            <label for="login-password" class="text-[13px] text-text-secondary">Password</label>
+            <label for="login-password" class="text-label text-text-secondary">Password <span class="text-danger-text" aria-hidden="true">*</span></label>
             <div class="relative">
               <input
                 id="login-password"
@@ -137,7 +139,7 @@
                 aria-controls="login-password"
                 [attr.aria-pressed]="showPassword()"
                 [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
-                class="absolute top-1 right-1 flex h-8 w-8 items-center justify-center rounded-sm text-text-secondary transition-colors hover:bg-bg-hover hover:text-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/12"
+                class="absolute top-1 right-1 flex h-8 w-8 items-center justify-center rounded-sm text-text-secondary transition-colors hover:bg-bg-hover hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary"
               >
                 <app-icon-renderer
                   [iconName]="showPassword() ? 'eye-off' : 'eye'"
@@ -147,7 +149,7 @@
               </button>
             </div>
             @if (passwordInvalid) {
-              <span id="password-error" class="text-[13px] text-danger-text">{{
+              <span id="password-error" class="text-label text-danger-text">{{
                 passwordField.errors()[0]?.message
               }}</span>
             }
@@ -165,28 +167,12 @@
             type="submit"
             [disabled]="emailForm().submitting()"
             [attr.aria-busy]="emailForm().submitting()"
-            class="mt-2 h-11 rounded-md bg-primary px-4 text-sm font-semibold text-white shadow-[0_6px_16px_rgba(10,132,255,0.22)] transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/12 disabled:cursor-default disabled:opacity-60 disabled:hover:bg-primary"
+            class="mt-2 h-11 rounded-md bg-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary disabled:cursor-default disabled:opacity-60 disabled:hover:bg-primary"
           >
             {{ emailForm().submitting() ? 'Signing in…' : 'Sign in' }}
           </button>
         </form>
       </div>
     </div>
-  </section>
-
-  <!-- Right column: Overview preview on the canvas color, centered, aspect ratio kept (width-driven, height auto).
-       Overview mockup in a browser window (1646×934, WebP), cropped to the window so no backdrop shows around it. -->
-  <section
-    aria-label="GastoPro preview"
-    class="flex items-center justify-center bg-bg-app px-6 py-10 sm:px-10 lg:px-[clamp(2rem,4.5vw,5.5rem)] lg:py-12"
-  >
-    <img
-      ngSrc="images/overview-preview.webp"
-      width="1646"
-      height="934"
-      priority
-      alt="GastoPro Overview: total income, total expenses and balance for the month, expenses by day and by category, and recent expenses."
-      class="h-auto w-full max-w-6xl rounded-lg border border-border-light shadow-lg"
-    />
   </section>
 </main>

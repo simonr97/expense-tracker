@@ -1,201 +1,195 @@
-<!-- Summary cards (D.1.1, M.4.1, N.3.2): four parent cards of the month selected in the topbar.
-     Columns adapt to the width (auto-fit): they drop to 2 or 1 per row only when they don't fit, e.g. with the
-     detail panel open. Each card shows one line per currency; ARS and USD are never added together.
-     Layout (2026-12-15, after the user's reference): icon tile on the left; title and one amount per currency
-     (with a currency pill) on the right; a footer under a divider with "vs. <last month>" and one comparison per
-     currency. The arrow points where the value went (up / down) and its color says if that is good: green for
-     income and net growing, red for expenses growing.
-     Fixed size: the amounts area always reserves two currency lines (min-h-16 = 2 × 30px + 4px gap). With one
-     currency the line is centered in that space. The footer sticks to the bottom (mt-auto), so the dividers line
-     up across the cards of a row. -->
-<!-- The gray loading bars are aria-hidden; aria-busy tells screen readers the cards are loading. -->
-<section [attr.aria-busy]="getSummary.isLoading() && !summary()" aria-label="Monthly summary" class="grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-4">
-
-  <!-- ─────────────── Income ─────────────── -->
-  <article class="flex min-w-0 flex-col gap-4 rounded-lg border border-border-light bg-bg-surface p-5 shadow-sm">
-    <div class="flex min-w-0 items-start gap-4">
-      <!-- Decorative icon tile (aria-hidden: the title already says what the card is). -->
-      <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-success-soft text-success" aria-hidden="true">
-        <app-icon-renderer [iconName]="'trending-up'" [iconColor]="'currentColor'" [size]="24" />
-      </span>
-      <div class="flex min-w-0 flex-1 flex-col gap-1">
-        <h2 class="text-sm font-semibold text-text-primary">Total income</h2>
-        @if (getSummary.error()) {
-          <p class="flex min-h-16 items-center text-sm text-text-tertiary">Couldn't load</p>
-        } @else if (getSummary.isLoading() && !summary()) {
-          <!-- Two bars with the height of two amount lines (h-7 + gap = min-h-16). -->
-          <div class="flex min-h-16 flex-col justify-center gap-2" aria-hidden="true">
+<!-- Month band (D.1.1, M.4.1, N.3.2; design system: "Banda del mes", critique F3 2026-12-17). One card that reads as
+     a sum: Total income − Total expenses = Net balance. The Net leads (bigger amount, tinted cell); income and
+     expenses explain it; the most used category is a small fact in the footer. Replaces four same-size cards.
+     Container queries (the band follows <main>, which narrows when Expense Detail opens): stacked below @xl,
+     three columns from @xl, with the − / = operators from @3xl. Hidden operators take no grid column.
+     Each cell shows one line per currency; ARS and USD are never added together. Each comparison sits with its
+     amount, so it pairs by position and needs no "(ARS)": below it, or beside it from @7xl (80rem band). The band
+     width decides it for every cell at once, so they never jump one by one. The amounts area reserves two
+     currencies (min-h-28 below, min-h-20 beside); with one currency the line is centered. -->
+<!-- The gray loading bars are aria-hidden; aria-busy tells screen readers the band is loading. -->
+<section
+  [attr.aria-busy]="getSummary.isLoading() && !summary()"
+  aria-label="Monthly summary"
+  class="@container rounded-lg border border-border-light bg-bg-surface p-4 shadow-xs"
+>
+  @if (getSummary.error()) {
+    <!-- One notice for the whole band (critique F10): the old "Couldn't load" in every cell had no way to retry and
+         wasn't announced. role="alert" on the message only, so the button isn't read as part of it. -->
+    <div class="flex flex-wrap items-center justify-between gap-4 p-4">
+      <div class="flex min-w-0 items-center gap-3">
+        <span class="flex shrink-0 text-danger" aria-hidden="true">
+          <app-icon-renderer [iconName]="'circle-alert'" [iconColor]="'currentColor'" [size]="20" />
+        </span>
+        <p role="alert" class="text-sm font-medium text-text-primary">Couldn't load the monthly summary.</p>
+      </div>
+      <button
+        type="button"
+        (click)="getSummary.reload()"
+        [disabled]="getSummary.isLoading()"
+        class="h-10 shrink-0 rounded-md border border-border-medium bg-bg-surface px-4 text-sm font-medium text-text-primary transition-colors hover:border-primary-border hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/12 disabled:cursor-default disabled:opacity-60 disabled:hover:border-border-medium disabled:hover:bg-bg-surface"
+      >
+        {{ getSummary.isLoading() ? 'Trying again…' : 'Try again' }}
+      </button>
+    </div>
+  } @else {
+    <div
+      class="grid grid-cols-1 gap-2 @xl:grid-cols-3 @3xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1.2fr)]"
+    >
+      <!-- ─────────────── Income ─────────────── -->
+      <div class="flex min-w-0 flex-col gap-2 p-4">
+        <div class="flex h-6 items-center gap-2">
+          <!-- Decorative icon (aria-hidden: the title already says what the cell is). -->
+          <span class="flex shrink-0 text-success" aria-hidden="true">
+            <app-icon-renderer [iconName]="'trending-up'" [iconColor]="'currentColor'" [size]="20" />
+          </span>
+          <h2 class="text-sm font-semibold text-text-primary">Total income</h2>
+        </div>
+        @if (getSummary.isLoading() && !summary()) {
+          <div class="flex min-h-28 @7xl:min-h-20 flex-col justify-center gap-2" aria-hidden="true">
             <div class="h-7 w-36 animate-pulse rounded-sm bg-border-medium motion-reduce:animate-none"></div>
             <div class="h-7 w-24 animate-pulse rounded-sm bg-border-medium motion-reduce:animate-none"></div>
           </div>
         } @else if (incomeLines().length) {
-          <ul class="flex min-h-16 flex-col justify-center gap-1">
+          <ul class="flex min-h-28 @7xl:min-h-20 flex-col justify-center gap-1">
             @for (income of incomeLines(); track income.currency) {
-              <li class="flex min-w-0 items-center gap-2">
-                <p class="truncate text-[24px] font-semibold leading-tight text-text-primary">{{ income.amount }}</p>
-                <span class="shrink-0 rounded-full bg-bg-muted px-2 py-0.5 text-[11px] font-medium text-text-secondary">{{ income.currency }}</span>
+              <li class="flex min-w-0 flex-col items-start gap-0.5 @7xl:flex-row @7xl:flex-wrap @7xl:items-center @7xl:gap-x-3">
+                <p class="min-w-0 wrap-break-word text-amount font-semibold leading-tight text-text-primary">{{ income.amount }}</p>
+                @if (income.comparison; as comparison) {
+                  <span class="inline-flex flex-wrap items-center gap-x-1 text-xs text-text-secondary">
+                    <span class="sr-only">vs. {{ previousMonthLabel() }}:</span>
+                    <span class="flex" [class]="toneColors[comparison.tone]" aria-hidden="true">
+                      <app-icon-renderer [iconName]="trendIcons[comparison.trend]" [iconColor]="'currentColor'" [size]="14" />
+                    </span>
+                    {{ comparison.text }}
+                  </span>
+                } @else {
+                  <span class="text-xs text-text-tertiary">None in {{ previousMonthLabel() }}</span>
+                }
               </li>
             }
           </ul>
         } @else {
-          <p class="flex min-h-16 items-center text-sm text-text-tertiary">No income this month</p>
+          <p class="flex min-h-28 @7xl:min-h-20 items-center text-sm text-text-tertiary">No income this month</p>
         }
       </div>
-    </div>
 
-    <footer class="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border-light pt-3 text-xs">
-      <span class="text-text-tertiary">vs. {{ previousMonthLabel() }}</span>
-      @for (income of incomeLines(); track income.currency) {
-        @if (income.comparison; as comparison) {
-          <span class="inline-flex items-center gap-1 text-text-secondary">
-            <span class="flex" [class]="toneColors[comparison.tone]" aria-hidden="true">
-              <app-icon-renderer [iconName]="trendIcons[comparison.trend]" [iconColor]="'currentColor'" [size]="14" />
-            </span>
-            {{ comparison.text }} ({{ income.currency }})
-          </span>
-        } @else {
-          <span class="text-text-tertiary">No data ({{ income.currency }})</span>
-        }
-      }
-    </footer>
-  </article>
-
-  <!-- ─────────────── Expenses ─────────────── -->
-  <article class="flex min-w-0 flex-col gap-4 rounded-lg border border-border-light bg-bg-surface p-5 shadow-sm">
-    <div class="flex min-w-0 items-start gap-4">
-      <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-danger-soft text-danger" aria-hidden="true">
-        <app-icon-renderer [iconName]="'trending-down'" [iconColor]="'currentColor'" [size]="24" />
+      <span class="hidden h-28 items-center @7xl:h-20 text-text-tertiary @3xl:mt-12 @3xl:flex" aria-hidden="true">
+        <app-icon-renderer [iconName]="'minus'" [iconColor]="'currentColor'" [size]="24" />
       </span>
-      <div class="flex min-w-0 flex-1 flex-col gap-1">
-        <h2 class="text-sm font-semibold text-text-primary">Total expenses</h2>
-        @if (getSummary.error()) {
-          <p class="flex min-h-16 items-center text-sm text-text-tertiary">Couldn't load</p>
-        } @else if (getSummary.isLoading() && !summary()) {
-          <div class="flex min-h-16 flex-col justify-center gap-2" aria-hidden="true">
+
+      <!-- ─────────────── Expenses ─────────────── -->
+      <div class="flex min-w-0 flex-col gap-2 p-4">
+        <div class="flex h-6 items-center gap-2">
+          <span class="flex shrink-0 text-danger" aria-hidden="true">
+            <app-icon-renderer [iconName]="'trending-down'" [iconColor]="'currentColor'" [size]="20" />
+          </span>
+          <h2 class="text-sm font-semibold text-text-primary">Total expenses</h2>
+        </div>
+        @if (getSummary.isLoading() && !summary()) {
+          <div class="flex min-h-28 @7xl:min-h-20 flex-col justify-center gap-2" aria-hidden="true">
             <div class="h-7 w-36 animate-pulse rounded-sm bg-border-medium motion-reduce:animate-none"></div>
             <div class="h-7 w-24 animate-pulse rounded-sm bg-border-medium motion-reduce:animate-none"></div>
           </div>
         } @else if (expenseLines().length) {
-          <ul class="flex min-h-16 flex-col justify-center gap-1">
+          <ul class="flex min-h-28 @7xl:min-h-20 flex-col justify-center gap-1">
             @for (expense of expenseLines(); track expense.currency) {
-              <li class="flex min-w-0 items-center gap-2">
-                <p class="truncate text-[24px] font-semibold leading-tight text-text-primary">{{ expense.amount }}</p>
-                <span class="shrink-0 rounded-full bg-bg-muted px-2 py-0.5 text-[11px] font-medium text-text-secondary">{{ expense.currency }}</span>
+              <li class="flex min-w-0 flex-col items-start gap-0.5 @7xl:flex-row @7xl:flex-wrap @7xl:items-center @7xl:gap-x-3">
+                <p class="min-w-0 wrap-break-word text-amount font-semibold leading-tight text-text-primary">{{ expense.amount }}</p>
+                @if (expense.comparison; as comparison) {
+                  <span class="inline-flex flex-wrap items-center gap-x-1 text-xs text-text-secondary">
+                    <span class="sr-only">vs. {{ previousMonthLabel() }}:</span>
+                    <span class="flex" [class]="toneColors[comparison.tone]" aria-hidden="true">
+                      <app-icon-renderer [iconName]="trendIcons[comparison.trend]" [iconColor]="'currentColor'" [size]="14" />
+                    </span>
+                    {{ comparison.text }}
+                  </span>
+                } @else {
+                  <span class="text-xs text-text-tertiary">None in {{ previousMonthLabel() }}</span>
+                }
               </li>
             }
           </ul>
         } @else {
-          <p class="flex min-h-16 items-center text-sm text-text-tertiary">No expenses this month</p>
+          <p class="flex min-h-28 @7xl:min-h-20 items-center text-sm text-text-tertiary">No expenses this month</p>
         }
       </div>
-    </div>
 
-    <footer class="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border-light pt-3 text-xs">
-      <span class="text-text-tertiary">vs. {{ previousMonthLabel() }}</span>
-      @for (expense of expenseLines(); track expense.currency) {
-        @if (expense.comparison; as comparison) {
-          <span class="inline-flex items-center gap-1 text-text-secondary">
-            <span class="flex" [class]="toneColors[comparison.tone]" aria-hidden="true">
-              <app-icon-renderer [iconName]="trendIcons[comparison.trend]" [iconColor]="'currentColor'" [size]="14" />
-            </span>
-            {{ comparison.text }} ({{ expense.currency }})
-          </span>
-        } @else {
-          <span class="text-text-tertiary">No data ({{ expense.currency }})</span>
-        }
-      }
-    </footer>
-  </article>
-
-  <!-- ─────────────── Net ─────────────── -->
-  <article class="flex min-w-0 flex-col gap-4 rounded-lg border border-border-light bg-bg-surface p-5 shadow-sm">
-    <div class="flex min-w-0 items-start gap-4">
-      <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-primary-selected text-primary" aria-hidden="true">
-        <app-icon-renderer [iconName]="'scale'" [iconColor]="'currentColor'" [size]="24" />
+      <span class="hidden h-28 items-center @7xl:h-20 text-text-tertiary @3xl:mt-12 @3xl:flex" aria-hidden="true">
+        <app-icon-renderer [iconName]="'equal'" [iconColor]="'currentColor'" [size]="24" />
       </span>
-      <div class="flex min-w-0 flex-1 flex-col gap-1">
-        <h2 class="text-sm font-semibold text-text-primary">Net balance</h2>
-        @if (getSummary.error()) {
-          <p class="flex min-h-16 items-center text-sm text-text-tertiary">Couldn't load</p>
-        } @else if (getSummary.isLoading() && !summary()) {
-          <div class="flex min-h-16 flex-col justify-center gap-2" aria-hidden="true">
-            <div class="h-7 w-36 animate-pulse rounded-sm bg-border-medium motion-reduce:animate-none"></div>
-            <div class="h-7 w-24 animate-pulse rounded-sm bg-border-medium motion-reduce:animate-none"></div>
+
+      <!-- ─────────────── Net (leads) ─────────────── -->
+      <div class="flex min-w-0 flex-col gap-2 p-4">
+        <div class="flex h-6 items-center gap-2">
+          <span class="flex shrink-0 text-primary-text" aria-hidden="true">
+            <app-icon-renderer [iconName]="'scale'" [iconColor]="'currentColor'" [size]="20" />
+          </span>
+          <h2 class="text-sm font-semibold text-text-primary">Net balance</h2>
+        </div>
+        @if (getSummary.isLoading() && !summary()) {
+          <div class="flex min-h-28 @7xl:min-h-20 flex-col justify-center gap-2" aria-hidden="true">
+            <div class="h-8 w-40 animate-pulse rounded-sm bg-border-medium motion-reduce:animate-none"></div>
+            <div class="h-8 w-28 animate-pulse rounded-sm bg-border-medium motion-reduce:animate-none"></div>
           </div>
         } @else if (netLines().length) {
-          <ul class="flex min-h-16 flex-col justify-center gap-1">
+          <ul class="flex min-h-28 @7xl:min-h-20 flex-col justify-center gap-1">
             @for (netLine of netLines(); track netLine.currency) {
-              <li class="flex min-w-0 items-center gap-2">
+              <li class="flex min-w-0 flex-col items-start gap-0.5 @7xl:flex-row @7xl:flex-wrap @7xl:items-center @7xl:gap-x-3">
                 <!-- Negative in red; the "-" from the formatter keeps the meaning without the color. -->
                 <p
-                  class="truncate text-[24px] font-semibold leading-tight"
+                  class="min-w-0 wrap-break-word text-2xl font-semibold leading-tight"
                   [class.text-danger-text]="netLine.negative"
                   [class.text-text-primary]="!netLine.negative"
                 >
                   {{ netLine.amount }}
                 </p>
-                <span class="shrink-0 rounded-full bg-bg-muted px-2 py-0.5 text-[11px] font-medium text-text-secondary">{{ netLine.currency }}</span>
+                @if (netLine.comparison; as comparison) {
+                  <span class="inline-flex flex-wrap items-center gap-x-1 text-xs text-text-secondary">
+                    <span class="sr-only">vs. {{ previousMonthLabel() }}:</span>
+                    <span class="flex" [class]="toneColors[comparison.tone]" aria-hidden="true">
+                      <app-icon-renderer [iconName]="trendIcons[comparison.trend]" [iconColor]="'currentColor'" [size]="14" />
+                    </span>
+                    {{ comparison.text }}
+                      @if (comparison.previous) {
+                        <span class="text-text-tertiary">· was {{ comparison.previous }}</span>
+                      }
+                  </span>
+                } @else {
+                  <span class="text-xs text-text-tertiary">None in {{ previousMonthLabel() }}</span>
+                }
               </li>
             }
           </ul>
         } @else {
-          <p class="flex min-h-16 items-center text-sm text-text-tertiary">No movements this month</p>
+          <p class="flex min-h-28 @7xl:min-h-20 items-center text-sm text-text-tertiary">No movements this month</p>
         }
       </div>
     </div>
 
-    <!-- The net compares the difference in money, which already carries the currency symbol: no "(ARS)". -->
-    <footer class="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border-light pt-3 text-xs">
-      <span class="text-text-tertiary">vs. {{ previousMonthLabel() }}</span>
-      @for (netLine of netLines(); track netLine.currency) {
-        @if (netLine.comparison; as comparison) {
-          <span class="inline-flex items-center gap-1 text-text-secondary">
-            <span class="flex" [class]="toneColors[comparison.tone]" aria-hidden="true">
-              <app-icon-renderer [iconName]="trendIcons[comparison.trend]" [iconColor]="'currentColor'" [size]="14" />
-            </span>
-            {{ comparison.text }}
-          </span>
-        } @else {
-          <span class="text-text-tertiary">No data ({{ netLine.currency }})</span>
-        }
-      }
-    </footer>
-  </article>
-
-  <!-- ─────────────── Most used category ─────────────── -->
-  <article class="flex min-w-0 flex-col gap-4 rounded-lg border border-border-light bg-bg-surface p-5 shadow-sm">
-    <div class="flex min-w-0 items-start gap-4">
-      <!-- Same 48px tile as the other cards; without a category, the avatar's default look. -->
-      <app-category-avatar [category]="summary()?.mostUsedCategory ?? undefined" size="md" />
-      <div class="flex min-w-0 flex-1 flex-col gap-1">
-        <h2 class="text-sm font-semibold text-text-primary">Most used category</h2>
-        @if (getSummary.error()) {
-          <p class="flex min-h-16 items-center text-sm text-text-tertiary">Couldn't load</p>
-        } @else if (getSummary.isLoading() && !summary()) {
-          <!-- Shaped like the content: the name pill and the count line. -->
-          <div class="flex min-h-16 flex-col justify-center gap-2" aria-hidden="true">
-            <div class="h-7 w-32 animate-pulse rounded-full bg-border-medium motion-reduce:animate-none"></div>
-            <div class="h-4 w-20 animate-pulse rounded-sm bg-border-medium motion-reduce:animate-none"></div>
-          </div>
-        } @else if (summary()?.mostUsedCategory; as category) {
-          <div class="flex min-h-16 min-w-0 flex-col items-start justify-center gap-1">
+    <!-- Footer: what the comparisons are against, and the most used category as a small fact (it was a whole card).
+         Only with a selected month: a user with no movements would get a lone divider. -->
+    @if (previousMonthLabel()) {
+      <footer
+        class="mx-4 mt-1 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border-light pt-3 text-xs"
+      >
+        <span class="text-text-tertiary">Changes vs. {{ previousMonthLabel() }}</span>
+        @if (summary()?.mostUsedCategory; as category) {
+          <p class="flex min-w-0 items-center gap-2 text-text-secondary">
+            <span class="shrink-0">Most used category</span>
             <span
-              class="max-w-full truncate rounded-full px-3 py-1 text-sm font-semibold"
+              class="max-w-48 truncate rounded-full px-2.5 py-0.5 font-semibold"
               [style.color]="categoryColors()?.text"
               [style.background-color]="categoryColors()?.background"
             >
               {{ category.name }}
             </span>
-            <p class="text-[13px] text-text-secondary">{{ categoryCountLabel() }}</p>
-          </div>
-        } @else {
-          <p class="flex min-h-16 items-center text-sm text-text-tertiary">No expenses this month</p>
+            <span class="shrink-0 text-text-tertiary">· {{ categoryCountLabel() }}</span>
+          </p>
+        } @else if (getSummary.isLoading() && !summary()) {
+          <div class="h-5 w-56 animate-pulse rounded-full bg-border-medium motion-reduce:animate-none" aria-hidden="true"></div>
         }
-      </div>
-    </div>
-
-    <footer class="mt-auto border-t border-border-light pt-3 text-xs text-text-tertiary">
-      By number of expenses this month
-    </footer>
-  </article>
+      </footer>
+    }
+  }
 </section>

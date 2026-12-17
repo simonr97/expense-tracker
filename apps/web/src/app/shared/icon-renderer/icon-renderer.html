@@ -1,1 +1,10 @@
-<svg [lucideIcon]="resolvedIcon()" [color]="iconColor()" [size]="size()" [strokeWidth]="strokeWidth()"></svg>
+<!-- size is in design px (root 16px); the rem style overrides the width/height attributes so icons scale with the
+     fluid root (design system: "Escalabilidad responsive"). -->
+<svg
+  [lucideIcon]="resolvedIcon()"
+  [color]="iconColor()"
+  [size]="size()"
+  [strokeWidth]="strokeWidth()"
+  [style.width.rem]="size() / 16"
+  [style.height.rem]="size() / 16"
+></svg>

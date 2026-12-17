@@ -70,13 +70,11 @@ export class IncomeQuickCreate {
     this.savingIncome.set(true);
     event.preventDefault();
     const newIncome = this.incomeFormModel();
-    console.log(newIncome);
     return this.incomeService.postIncomes(newIncome).subscribe({
-      next: (response) => {
+      next: () => {
         this.summary.reload();
         this.savingIncome.set(false);
         this.dialogRef.close();
-        console.log('Income Created: ', response);
       },
       error: (err) => {
         this.savingIncome.set(false);

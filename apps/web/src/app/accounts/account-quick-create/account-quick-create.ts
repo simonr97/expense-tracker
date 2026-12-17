@@ -27,12 +27,10 @@ export class AccountQuickCreate {
   onSubmitNewAccount(event: Event){
     event.preventDefault();
     const accountName = this.accountFormModel();
-    console.log(accountName);
     return this.accountService.postAccount(accountName).subscribe({
-      next: (response) =>{
+      next: () =>{
         this.accounts.reload()
         this.createdAccount.emit()
-        console.log('Account created: ',response)
       },error: (err) =>{
         console.error('Failed to create an account: ',err)
       }

@@ -3,7 +3,6 @@ import { SummaryService } from '../summary';
 import { CurrencyTotal, CurrentPreviousTotal } from '../summary.model';
 import { formatAmount } from '../../shared/field-formatter';
 import { IconRenderer } from '../../shared/icon-renderer/icon-renderer';
-import { CategoryAvatar } from '../../categories/category-avatar/category-avatar';
 import { SelectedYearMonth } from '../../shared/selected-year-month/selected-year-month';
 import {
   colorCalculationBackground,
@@ -21,6 +20,8 @@ interface Comparison {
   // Direction of the value: the arrow points up or down.
   trend: Trend;
   tone: Tone;
+  // Net only: last month's value ("was -US$ 60,00"), so the difference can be checked at a glance.
+  previous?: string;
 }
 
 interface SummaryLine {
@@ -76,22 +77,25 @@ function trendOf(value: number): Trend {
 
 // One line per currency of this month. The comparison only when last month has that currency
 // with a total above 0 (no division by zero; decided 2026-12-14).
+// Past ±100% the % is unreadable ("+2,400%" after a month with almost nothing): the comparison becomes the
+// difference in money, like the net (critique F4, 2026-12-17). Only rises get there: a drop stops at -100%.
 function toLines(
   current: CurrencyTotal[],
   previous: CurrencyTotal[],
   higherIsBetter: boolean,
 ): SummaryLine[] {
   return current.map(({ currency, total }) => {
+    const amount = formatAmount(total, currency);
     const previousTotal = previous.find((p) => p.currency === currency)?.total;
-    if (!previousTotal) return { currency, amount: formatAmount(total, currency) };
+    if (!previousTotal) return { currency, amount };
 
     // The trend follows the rounded %, so "0%" never gets an arrow up or down.
     const ratio = Math.round(((total - previousTotal) / previousTotal) * 100) / 100;
-    return {
-      currency,
-      amount: formatAmount(total, currency),
-      comparison: toComparison(percentFormatter.format(ratio), ratio, higherIsBetter),
-    };
+    const comparison =
+      Math.abs(ratio) > 1
+        ? toComparison(formatDifference(total - previousTotal, currency), ratio, higherIsBetter)
+        : toComparison(percentFormatter.format(ratio), ratio, higherIsBetter);
+    return { currency, amount, comparison };
   });
 }
 
@@ -128,14 +132,17 @@ function toNetLines(incomes: CurrentPreviousTotal, expenses: CurrentPreviousTota
   return [...currentNet].map(([currency, net]) => {
     // A net of 0 last month is a valid comparison, so check for undefined, not for a falsy value.
     const previous = previousNet.get(currency);
-    const difference = previous === undefined ? undefined : net - previous;
+    if (previous === undefined) return { currency, amount: formatAmount(net, currency), negative: net < 0 };
+
+    const difference = net - previous;
     return {
       currency,
       amount: formatAmount(net, currency),
-      comparison:
-        difference === undefined
-          ? undefined
-          : toComparison(formatDifference(difference, currency), difference, true),
+      // "was …" too: a net of US$ 0 next to "+US$ 60" looked wrong without the -US$ 60 it came from.
+      comparison: {
+        ...toComparison(formatDifference(difference, currency), difference, true),
+        previous: formatAmount(previous, currency),
+      },
       negative: net < 0,
     };
   });
@@ -143,7 +150,7 @@ function toNetLines(incomes: CurrentPreviousTotal, expenses: CurrentPreviousTota
 
 @Component({
   selector: 'app-summary-cards',
-  imports: [IconRenderer, CategoryAvatar],
+  imports: [IconRenderer],
   templateUrl: './summary-cards.html',
   styleUrl: './summary-cards.css',
 })
@@ -172,7 +179,7 @@ export class SummaryCards {
     return summary ? toNetLines(summary.incomes, summary.expenses) : [];
   });
 
-  // "vs. Nov 2026" in the footers: the month before the one selected in the topbar.
+  // "Nov 2026" in the band footer ("Changes vs. …"): the month before the selected one.
   readonly previousMonthLabel = computed(() => {
     const yearMonth = this.selectedYearMonthService.yearMonth();
     if (!yearMonth) return undefined;

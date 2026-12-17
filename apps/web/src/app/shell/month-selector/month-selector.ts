@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, linkedSignal, model, signal } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, linkedSignal, model, signal, viewChild } from '@angular/core';
 import { ExpensesService } from '../../expenses/expenses';
 import { IconRenderer } from '../../shared/icon-renderer/icon-renderer';
 import { MonthOption } from '../shell.model';
@@ -22,6 +22,12 @@ export class MonthSelector {
   dateRange = this.expensesService.getDateRange;
 
   isOpen = signal(false);
+
+  // Keyboard (listbox pattern): focus moves to the open list, the arrows move the active option
+  // (aria-activedescendant), Enter / Space pick it, Escape closes; both return focus to the trigger.
+  activeIndex = signal(0);
+  private readonly trigger = viewChild<ElementRef<HTMLButtonElement>>('trigger');
+  private readonly listbox = viewChild<ElementRef<HTMLUListElement>>('listbox');
 
   yearMonth = model<string | undefined>(undefined);
 
@@ -75,12 +81,61 @@ export class MonthSelector {
   });
 
   toggle(){
+    if (!this.isOpen()) this.activeIndex.set(Math.max(this.calculateSelectedMonthIndex(), 0));
     this.isOpen.update(open => !open);
   }
 
   select(option: MonthOption){
     this.selectedMonth.set(option);
     this.isOpen.set(false);
+    this.focusTrigger();
+  }
+
+  // Arrow keys on the closed trigger open the list (Enter / Space already do it through click).
+  onTriggerKeydown(event: KeyboardEvent){
+    if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && !this.isOpen()) {
+      event.preventDefault();
+      this.toggle();
+    }
+  }
+
+  onListboxKeydown(event: KeyboardEvent){
+    const last = this.monthOptions().length - 1;
+    switch (event.key) {
+      case 'ArrowDown':
+        this.activeIndex.update(i => Math.min(i + 1, last));
+        break;
+      case 'ArrowUp':
+        this.activeIndex.update(i => Math.max(i - 1, 0));
+        break;
+      case 'Home':
+        this.activeIndex.set(0);
+        break;
+      case 'End':
+        this.activeIndex.set(last);
+        break;
+      case 'Enter':
+      case ' ': {
+        const option = this.monthOptions()[this.activeIndex()];
+        if (option) this.select(option);
+        break;
+      }
+      case 'Escape':
+        this.isOpen.set(false);
+        this.focusTrigger();
+        break;
+      case 'Tab':
+        // Close and let the focus move on.
+        this.isOpen.set(false);
+        return;
+      default:
+        return;
+    }
+    event.preventDefault();
+  }
+
+  private focusTrigger(){
+    this.trigger()?.nativeElement.focus();
   }
 
   onDocumentClick(event: MouseEvent){
@@ -121,6 +176,17 @@ export class MonthSelector {
   constructor() {
     effect(()=>{
       this.yearMonth.set(this.selectedMonth()?.yearMonth)
+    })
+
+    // The list appears: it takes the focus, so the arrow keys work right away.
+    effect(()=>{
+      this.listbox()?.nativeElement.focus();
+    })
+
+    // Keep the active option visible in the scrolling list.
+    effect(()=>{
+      const index = this.activeIndex();
+      this.listbox()?.nativeElement.querySelector(`#month-option-${index}`)?.scrollIntoView({ block: 'nearest' });
     })
   }
 }

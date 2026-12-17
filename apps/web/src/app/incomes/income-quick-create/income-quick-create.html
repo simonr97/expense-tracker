@@ -8,8 +8,8 @@
 
   <!-- Income Name -->
   <label class="flex flex-col gap-1.5">
-    <span class="text-[13px] text-text-secondary">
-      Name <span class="text-danger" aria-hidden="true">*</span>
+    <span class="text-label text-text-secondary">
+      Name <span class="text-danger-text" aria-hidden="true">*</span>
     </span>
     <input
       type="text"
@@ -22,8 +22,8 @@
 
   <!-- Income Amount -->
   <label class="flex flex-col gap-1.5">
-    <span class="text-[13px] text-text-secondary">
-      Amount <span class="text-danger" aria-hidden="true">*</span>
+    <span class="text-label text-text-secondary">
+      Amount <span class="text-danger-text" aria-hidden="true">*</span>
     </span>
     <input
       type="number"
@@ -37,8 +37,8 @@
 
   <!-- Income Currency -->
   <label class="flex flex-col gap-1.5">
-    <span class="text-[13px] text-text-secondary">
-      Currency <span class="text-danger" aria-hidden="true">*</span>
+    <span class="text-label text-text-secondary">
+      Currency <span class="text-danger-text" aria-hidden="true">*</span>
     </span>
     <select
       [formField]="incomeForm.currency"
@@ -57,9 +57,9 @@
 
   <!-- Income Date -->
   <label class="flex flex-col gap-1.5">
-    <span class="flex items-center gap-1.5 text-[13px] text-text-secondary">
+    <span class="flex items-center gap-1.5 text-label text-text-secondary">
       <app-icon-renderer class="flex shrink-0 text-text-tertiary" [iconName]="'calendar'" [iconColor]="'currentColor'" [size]="16" />
-      Date <span class="text-danger" aria-hidden="true">*</span>
+      Date <span class="text-danger-text" aria-hidden="true">*</span>
     </span>
     <input
       type="date"
@@ -72,15 +72,15 @@
   <!-- Income Account -->
   <div class="flex flex-col gap-1.5">
     <div class="flex items-center justify-between gap-2">
-      <label for="income-account" class="flex items-center gap-1.5 text-[13px] text-text-secondary">
+      <label for="income-account" class="flex items-center gap-1.5 text-label text-text-secondary">
         <app-icon-renderer class="flex shrink-0 text-text-tertiary" [iconName]="'wallet'" [iconColor]="'currentColor'" [size]="16" />
-        Account <span class="text-danger" aria-hidden="true">*</span>
+        Account <span class="text-danger-text" aria-hidden="true">*</span>
       </label>
       <button
         type="button"
         [attr.aria-pressed]="openCreationForm() === 'account'"
         (click)="openCreationForm() === 'account' ? openCreationForm.set('preview') : openCreationForm.set('account')"
-        class="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary-selected focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/12"
+        class="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-xs font-medium text-primary-text transition-colors hover:bg-primary-selected focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary"
       >
         <app-icon-renderer [iconName]="'plus'" [iconColor]="'currentColor'" [size]="14" />
         Create Account
@@ -122,11 +122,12 @@
 </aside>
 </div>
 
-<footer class="flex justify-end gap-3 border-t border-border-light pt-4">
+<!-- sticky: inside the dialog's scroll area the buttons stay visible and the content scrolls under them. -->
+<footer class="sticky bottom-0 flex justify-end gap-3 border-t border-border-light bg-bg-surface pt-4">
   <button
     type="button"
     (click)="dialogRef.close()"
-    class="h-11 rounded-md border border-border-medium bg-bg-surface px-4 text-sm font-semibold text-text-primary transition-colors hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/12"
+    class="h-11 rounded-md border border-border-medium bg-bg-surface px-4 text-sm font-semibold text-text-primary transition-colors hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary"
   >
     Cancel
   </button>
@@ -135,7 +136,7 @@
     form="income-form"
     [disabled]="savingIncome()"
     [attr.aria-busy]="savingIncome()"
-    class="h-11 rounded-md bg-success px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-success/20 disabled:cursor-default disabled:opacity-60"
+    class="h-11 rounded-md bg-success-strong px-4 text-sm font-semibold text-white transition-colors hover:bg-success-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-success-strong disabled:cursor-default disabled:opacity-60"
   >
      @if(savingIncome()){
       Saving...
