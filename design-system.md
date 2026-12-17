@@ -269,7 +269,7 @@ Peor caso de la paleta: marrón `#92400E`, 5,08:1; el resto entre 5,85 y 7,47:1;
 
 ### Fuera del `@theme`
 - **AG Grid:** el tema lee los tokens como `var(--color-…)` (AG Grid pasa el texto tal cual al CSS), así la grilla cambia sola: backgroundColor `bg-surface`, chromeBackgroundColor `bg-surface-soft`, borderColor `border-light`, rowHoverColor `bg-hover`, selectedRowBackgroundColor `primary-selected`, foregroundColor `text-primary`. En oscuro quedan `#1E1B2E`, `#252238`, `#2E2B45`, `#2A2742`, `#1B3359` y `#F2F1F8`.
-- **Banda del mes:** la celda del Net usa `bg-surface-soft`; íconos de income `success`, de expenses `danger` y de Net `primary-text`. Sin tiles.
+- **Banda del mes:** sin fondos internos; íconos de income `success`, de expenses `danger` y de Net `primary-text`. Sin tiles.
 - **Gráficos (AG Charts):** barra inactiva `#2D4573` (1,77:1 contra surface: énfasis bajo, como en claro), activa `#4DA3FF` (6,39:1), líneas de grilla `#2E2B45`, tooltip `#2A2742` con borde `#433F63`, área de línea de `rgba(77,163,255,.28)` a `rgba(77,163,255,.02)`, centro del donut en `text-primary`.
 - **Tab bar mobile:** `rgba(30,27,46,.92)` con blur, borde superior `#2E2B45`.
 - **Botón de Google** *(verificado 2026-12-17)*: Google lo dibuja en un iframe; con la página en `color-scheme: dark` el navegador le pinta un fondo blanco opaco alrededor. El contenedor lleva `scheme-light` (`color-scheme: light`) y el recuadro desaparece; el botón `filled_blue` se ve bien sobre el fondo oscuro, no hace falta cambiar de tema.
@@ -423,7 +423,7 @@ tamaños:       input() con opciones fijas — sm 32px (ícono 16) / md 48px (í
 banda:     @container rounded-lg border border-border-light bg-bg-surface p-4 shadow-xs
 celdas:    grid; base 1 columna · @xl: 3 columnas · @3xl: income | − | expenses | = | net
            (grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1.2fr)])
-celda:     flex flex-col gap-2 p-4 (Net además rounded-md bg-bg-surface-soft)
+celda:     flex flex-col gap-2 p-4 (todas iguales, sin fondo)
 encabezado: flex h-6 items-center gap-2 → ícono 20px (aria-hidden) + título text-sm font-semibold text-text-primary
 montos:    min-h-28 (@7xl: min-h-20), una línea por moneda; income/expenses text-amount, Net text-2xl; font-semibold leading-tight wrap-break-word
 operador:  íconos Lucide `minus` y `equal` de 24px en text-text-tertiary, aria-hidden, alineados con los montos (mt-12 = p-4 + h-6 + gap-2; h-28, @7xl: h-20); solo desde @3xl
@@ -433,7 +433,7 @@ pie:       mx-4 mt-1 border-t border-border-light pt-3 text-xs, flex wrap justif
 ```
 - **Por qué una banda:** cuatro cards del mismo tamaño dicen que los cuatro datos pesan lo mismo, y no es así. La cuenta con operadores muestra la relación (el Net sale de los otros dos) sin un gráfico.
 - **Container queries, no media queries:** la banda se adapta al ancho de `<main>`, que cambia al abrir Expense Detail. Por debajo de `@xl` (36rem) las celdas se apilan; entre `@xl` y `@3xl` (48rem) van en tres columnas sin operadores; desde `@3xl` aparecen los operadores. Los operadores son `hidden` y no ocupan columna.
-- **Net como principal:** monto en `text-2xl` y celda con fondo `bg-bg-surface-soft` (sin borde ni sombra: es una zona de la misma card). Su columna es un poco más ancha (`1.2fr`). Negativo en `text-danger-text`.
+- **Net como principal:** monto en `text-2xl` y columna un poco más ancha (`1.2fr`). Sin fondo propio *(2026-12-17: el `bg-surface-soft` casi no se veía en claro, 1,05:1, y en oscuro se leía como una card encima de otra, 1,09:1)*. Negativo en `text-danger-text`.
 - **Ícono junto al título, sin fondo** *(2026-12-17, D6)*: Income `trending-up` en `text-success`; Expenses `trending-down` en `text-danger`; Net `scale` en `text-primary`.
 - **Sin pastilla de moneda** *(D7)*: el símbolo del formatter (`$` / `US$`) ya distingue ARS de USD. **Los montos no se truncan** *(D8)*: si no entran, saltan de línea.
 - **Una línea por moneda;** ARS y USD nunca se suman. La zona de montos reserva dos líneas (`min-h-20`, que entra dos montos de 28px), así las comparaciones quedan alineadas entre celdas; con una sola moneda, la línea queda centrada.

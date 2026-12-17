@@ -19,3 +19,6 @@ apps/api/generated/
 *.log
 coverage/
 .DS_Store
+
+# Claude Code: permisos y hooks locales de cada desarrollador
+.claude/settings.local.json
