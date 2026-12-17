@@ -1,40 +1,81 @@
-<div class="flex items-center gap-2">
-  <div class="relative inline-block">
+<!-- The selected month is the page title (design system: "Selector de mes = título de página", critique F11): it
+     scopes everything below it. Arrows first, like a calendar: on the right they would move every time the month's
+     name changes length ("May" vs. "September"). -->
+<div class="flex items-center gap-3">
+  <div
+    class="flex h-10 divide-x divide-border-light overflow-hidden rounded-md border border-border-light bg-bg-surface shadow-xs transition-colors has-focus-visible:border-border-focus has-focus-visible:ring-4 has-focus-visible:ring-primary/12"
+  >
     <button
       type="button"
-      (click)="toggle()"
-      [disabled]="!selectedMonth()"
-      aria-haspopup="listbox"
-      [attr.aria-expanded]="isOpen()"
-      class="flex h-10 items-center gap-3 rounded-md border border-border-light bg-bg-surface px-3 shadow-sm transition-colors hover:border-primary-border focus-visible:border-border-focus focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/12 disabled:cursor-default disabled:opacity-60"
-      [class.border-border-focus]="isOpen()"
+      aria-label="Previous month"
+      [disabled]="!selectedMonth() || isOldestMonth()"
+      (click)="goToPreviousMonth()"
+      class="flex w-10 items-center justify-center text-text-secondary transition-colors hover:bg-bg-hover hover:text-primary-text focus-visible:bg-bg-hover focus-visible:text-primary-text focus-visible:outline-none disabled:cursor-default disabled:bg-transparent disabled:text-text-disabled"
     >
-      <span class="flex text-text-secondary">
-        <app-icon-renderer [iconName]="'calendar-days'" [iconColor]="'currentColor'" [size]="20" />
-      </span>
-      <span class="min-w-28 text-left text-md font-medium text-text-primary">
-        {{ selectedMonth()?.label ?? 'No expenses' }}
-      </span>
-      <span class="flex text-text-tertiary transition-transform duration-200" [class.rotate-180]="isOpen()">
-        <app-icon-renderer [iconName]="'chevron-down'" [iconColor]="'currentColor'" [size]="16" />
-      </span>
+      <app-icon-renderer [iconName]="'chevron-left'" [iconColor]="'currentColor'" [size]="16" />
     </button>
+    <button
+      type="button"
+      aria-label="Next month"
+      [disabled]="!selectedMonth() || isLatestMonth()"
+      (click)="goToNextMonth()"
+      class="flex w-10 items-center justify-center text-text-secondary transition-colors hover:bg-bg-hover hover:text-primary-text focus-visible:bg-bg-hover focus-visible:text-primary-text focus-visible:outline-none disabled:cursor-default disabled:bg-transparent disabled:text-text-disabled"
+    >
+      <app-icon-renderer [iconName]="'chevron-right'" [iconColor]="'currentColor'" [size]="16" />
+    </button>
+  </div>
+
+  <div class="relative inline-block">
+    <h1>
+      <button
+        #trigger
+        type="button"
+        (click)="toggle()"
+        (keydown)="onTriggerKeydown($event)"
+        [disabled]="!selectedMonth()"
+        aria-haspopup="listbox"
+        aria-controls="month-listbox"
+        [attr.aria-expanded]="isOpen()"
+        class="flex h-10 items-center gap-2 rounded-md px-2 text-text-primary transition-colors hover:bg-bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-app disabled:cursor-default disabled:opacity-60 disabled:hover:bg-transparent"
+        [class.bg-bg-surface]="isOpen()"
+      >
+        <span class="text-xl font-semibold">{{ selectedMonth()?.label ?? 'No expenses' }}</span>
+        <span class="flex text-text-secondary transition-transform duration-200" [class.rotate-180]="isOpen()" aria-hidden="true">
+          <app-icon-renderer [iconName]="'chevron-down'" [iconColor]="'currentColor'" [size]="20" />
+        </span>
+      </button>
+    </h1>
 
     @if (isOpen()) {
+      <!-- Focused while open; the active option is shown with aria-activedescendant (keyboard) and the hover
+           background (mouse moves it too). -->
       <ul
+        #listbox
+        id="month-listbox"
         role="listbox"
-        class="absolute left-0 top-full z-20 mt-2 max-h-72 w-full min-w-max overflow-y-auto rounded-[14px] border border-border-light bg-bg-surface p-1.5 shadow-md"
+        aria-label="Months"
+        tabindex="-1"
+        [attr.aria-activedescendant]="'month-option-' + activeIndex()"
+        (keydown)="onListboxKeydown($event)"
+        class="absolute left-0 top-full z-20 mt-2 max-h-72 w-full min-w-max overflow-y-auto rounded-[0.875rem] border border-border-light bg-bg-surface p-1.5 shadow-md focus:outline-none"
       >
         @for (option of monthOptions(); track option.date.getTime()) {
           @let isSelected = option.date.getTime() === selectedMonth()?.date?.getTime();
+          @let isActive = $index === activeIndex();
           <li
+            [id]="'month-option-' + $index"
             role="option"
             [attr.aria-selected]="isSelected"
             (click)="select(option)"
-            class="flex h-11 cursor-pointer items-center justify-between gap-3 rounded-[10px] px-2.5 text-sm transition-colors hover:bg-bg-hover"
+            (mouseenter)="activeIndex.set($index)"
+            [class.bg-bg-hover]="isActive && !isSelected"
+            [class.ring-2]="isActive && isSelected"
+            [class.ring-inset]="isActive && isSelected"
+            [class.ring-border-focus]="isActive && isSelected"
+            class="flex h-11 cursor-pointer items-center justify-between gap-3 rounded-[0.625rem] px-2.5 text-sm transition-colors hover:bg-bg-hover"
             [class.font-semibold]="isSelected"
             [class.bg-primary-selected]="isSelected"
-            [class.text-primary]="isSelected"
+            [class.text-primary-text]="isSelected"
             [class.text-text-primary]="!isSelected"
           >
             {{ option.label }}
@@ -45,28 +86,5 @@
         }
       </ul>
     }
-  </div>
-
-  <div
-    class="flex h-10 divide-x divide-border-light overflow-hidden rounded-md border border-border-light bg-bg-surface shadow-sm transition-colors has-focus-visible:border-border-focus has-focus-visible:ring-4 has-focus-visible:ring-primary/12"
-  >
-    <button
-      type="button"
-      aria-label="Previous month"
-      [disabled]="!selectedMonth() || isOldestMonth()"
-      (click)="goToPreviousMonth()"
-      class="flex w-10 items-center justify-center text-text-secondary transition-colors hover:bg-bg-hover hover:text-primary focus-visible:bg-bg-hover focus-visible:text-primary focus-visible:outline-none disabled:cursor-default disabled:bg-transparent disabled:text-text-disabled"
-    >
-      <app-icon-renderer [iconName]="'chevron-left'" [iconColor]="'currentColor'" [size]="16" />
-    </button>
-    <button
-      type="button"
-      aria-label="Next month"
-      [disabled]="!selectedMonth() || isLatestMonth()"
-      (click)="goToNextMonth()"
-      class="flex w-10 items-center justify-center text-text-secondary transition-colors hover:bg-bg-hover hover:text-primary focus-visible:bg-bg-hover focus-visible:text-primary focus-visible:outline-none disabled:cursor-default disabled:bg-transparent disabled:text-text-disabled"
-    >
-      <app-icon-renderer [iconName]="'chevron-right'" [iconColor]="'currentColor'" [size]="16" />
-    </button>
   </div>
 </div>

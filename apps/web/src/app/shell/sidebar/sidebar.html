@@ -1,4 +1,4 @@
-<aside class="flex h-full w-64 flex-col rounded-lg border border-border-light bg-bg-surface p-4 shadow-sm">
+<aside class="flex h-full w-64 flex-col rounded-lg border border-border-light bg-bg-surface p-4 shadow-xs">
   <div class="mb-6 flex items-center gap-3 border-b border-border-medium px-1 pb-6">
     <div class="flex h-10 w-10 items-center justify-center rounded-md bg-primary text-white shadow-sm">
       <app-icon-renderer [iconName]="'wallet'" [iconColor]="'currentColor'" [size]="20" />
@@ -9,19 +9,24 @@
     </div>
   </div>
   <nav class="flex flex-col gap-1">
+    <!-- Only built sections navigate. The rest are disabled with "Soon": never selected, no hover, no aria-current
+         (design system: Shell, sidebar). -->
     @for (option of sidebarOptions; track option.id) {
-      @let isSelected = option.id === selectedOption();
+      @let isSelected = option.available && option.id === selectedOption();
+      @let isIdle = option.available && !isSelected;
       <button
         type="button"
         (click)="selectedOption.set(option.id)"
+        [disabled]="!option.available"
         [attr.aria-current]="isSelected ? 'page' : null"
-        class="flex h-11 items-center gap-3 rounded-[10px] px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/12"
+        class="flex h-11 items-center gap-3 rounded-[0.625rem] px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary disabled:cursor-default"
         [class.bg-primary-selected]="isSelected"
         [class.font-semibold]="isSelected"
-        [class.text-primary]="isSelected"
-        [class.text-text-secondary]="!isSelected"
-        [class.hover:bg-bg-hover]="!isSelected"
-        [class.hover:text-primary]="!isSelected"
+        [class.text-primary-text]="isSelected"
+        [class.text-text-secondary]="isIdle"
+        [class.text-text-tertiary]="!option.available"
+        [class.hover:bg-bg-hover]="isIdle"
+        [class.hover:text-primary-text]="isIdle"
       >
         <app-icon-renderer
           [iconName]="option.icon"
@@ -29,6 +34,9 @@
           [size]="20"
         />
         {{ option.label }}
+        @if (!option.available) {
+          <span class="ml-auto text-xs">Soon</span>
+        }
       </button>
     }
   </nav>

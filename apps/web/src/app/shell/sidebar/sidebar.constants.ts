@@ -5,6 +5,8 @@ interface SidebarOption {
   label: string;
   route: string;
   icon: keyof typeof lucideDynamicIconImports;
+  // false = not built yet: shown disabled with "Soon", never selectable (design system: Shell, sidebar).
+  available: boolean;
 }
 
 export const sidebarOptions = {
@@ -12,37 +14,43 @@ export const sidebarOptions = {
     id: 1,
     label: 'Overview',
     route: '',
-    icon: 'house-heart'
+    icon: 'house-heart',
+    available: true
   },
   EXPENSES: {
     id: 2,
     label: 'Expenses',
     route: '',
-    icon: 'table-properties'
+    icon: 'table-properties',
+    available: false
   },
   BUDGETS: {
     id: 3,
     label: 'Budgets',
     route: '',
-    icon: 'calculator'
+    icon: 'calculator',
+    available: false
   },
   CATEGORIES: {
     id: 4,
     label: 'Categories',
     route: '',
-    icon: 'tag'
+    icon: 'tag',
+    available: false
   },
   REPORTS: {
     id: 5,
     label: 'Reports',
     route: '',
-    icon: 'chart-no-axes-column'
+    icon: 'chart-no-axes-column',
+    available: false
   },
   SETTINGS: {
     id: 6,
     label: 'Settings',
     route: '',
-    icon: 'settings'
+    icon: 'settings',
+    available: false
   }
 } satisfies Record<string,SidebarOption>;
 

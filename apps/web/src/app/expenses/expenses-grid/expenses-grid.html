@@ -1,7 +1,10 @@
-<!-- No fixed height: the grid takes what's left of the content column and scrolls inside -->
-<section class="flex h-full flex-col rounded-lg border border-border-light bg-bg-surface p-5 shadow-sm">
+<!-- Height by content (design system: "Alto de la grilla según sus filas", critique F7): the grid measures its rows,
+     at least 4, so a short month doesn't stretch the card into an empty white slab. Capped by what is left of the
+     content column: host, card and grid all have min-h-0, so they shrink to it and AG Grid scrolls inside. -->
+<section class="flex min-h-0 flex-col rounded-lg border border-border-light bg-bg-surface p-5 shadow-xs">
   <ag-grid-angular
-    class="min-h-0 w-full flex-1"
+    class="min-h-0 w-full"
+    [style.height.rem]="gridHeightRem()"
     [theme]="gridTheme"
     [columnDefs]="columnDefs"
     [defaultColDef]="defaultColDef"
@@ -11,5 +14,6 @@
     [getRowId]="rowId"
     (selectionChanged)="onSelectionChanged($event)"
     [loading]="expensesByYearMonth.isLoading()"
+    [localeText]="localeText"
   />
 </section>

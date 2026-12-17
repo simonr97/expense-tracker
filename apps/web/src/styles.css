@@ -18,8 +18,12 @@
   --color-bg-hover: #f1f6ff;
 
   /* Primary blue */
-  --color-primary: #0a84ff;
-  --color-primary-hover: #0071e3;
+  /* 2026-12-17 (AA): darkened from #0a84ff (3.65:1 with white text). White text 5.74:1; as text on primary-selected 4.64:1. */
+  --color-primary: #0064c8;
+  --color-primary-hover: #0055b3;
+  /* Blue text and icons (links, selected item, nav hover). Same as primary in light; lighter in dark, where no single
+     blue works both as a fill with white text and as text on the dark surfaces (design system: "Tema oscuro"). */
+  --color-primary-text: #0064c8;
   --color-primary-soft: #e8f2ff;
   --color-primary-selected: #d6e9ff;
   --color-primary-border: #b9d8ff;
@@ -27,21 +31,30 @@
   /* Text */
   --color-text-primary: #111827;
   --color-text-secondary: #475569;
-  --color-text-tertiary: #94a3b8;
+  /* 2026-12-17: darkened from #94a3b8 (2.56:1 on white). 4.76:1 on white, 4.55:1 on surface-soft; not AA on bg-muted or the canvas. */
+  --color-text-tertiary: #64748b;
   --color-text-disabled: #cbd5e1;
 
   /* Borders */
   --color-border-light: #e5eaf1;
   --color-border-medium: #d7dee8;
-  --color-border-focus: #0a84ff;
+  --color-border-focus: #0064c8;
 
   /* States */
   --color-success: #22c55e;
   --color-success-soft: #dcfce7;
+  /* Filled green with white text (Save Income, Income segment): 5.02:1. success itself gives 2.28:1. */
+  --color-success-strong: #15803d;
+  /* Green text on white and hover of success-strong: 7.13:1 (mirror of danger-text). */
+  --color-success-text: #166534;
   --color-danger: #ef4444;
   --color-danger-soft: #fee2e2;
   /* Error text on white (field validation): #ef4444 on white is 3.8:1, below WCAG AA for text; this is 6.5:1. */
   --color-danger-text: #b91c1c;
+  /* Solid destructive button (delete confirmation): white text 4.83:1; hover uses danger-text. */
+  --color-danger-strong: #dc2626;
+  /* Border of the outlined destructive button only. */
+  --color-danger-border: #fecaca;
   --color-warning: #f59e0b;
   --color-warning-soft: #fef3c7;
 
@@ -62,10 +75,12 @@
   --color-cat-other-soft: #e2e8f0;
 
   /* Radii — overrides Tailwind's default rounded-sm/md/lg/xl scale */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
+  /* rem so they scale with the fluid root (design system: "Escalabilidad responsive"). */
+  --radius-sm: 0.5rem; /* 8px */
+  --radius-md: 0.75rem; /* 12px */
+  --radius-lg: 1rem; /* 16px */
+  --radius-xl: 1.5rem; /* 24px */
+
 
   /* Shadows — overrides Tailwind's default shadow-xs/sm/md/lg scale */
   --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
@@ -86,15 +101,116 @@
   /* Type scale — Tailwind's own text-xl/2xl/3xl defaults (20/24/30px) don't
      match the design system's (22/28/34px), so every step must be overridden
      explicitly. text-md doesn't exist in Tailwind by default; added here. */
-  --text-xs: 0.75rem; /* 12px */
+  /* 12px floor: with the fluid root at 14px, 0.75rem would be 10.5px. */
+  --text-xs: max(0.75rem, 12px); /* 12px */
+  /* Form labels, subtitles, <dl> terms. No line-height of its own: inherits, like the text-[13px] it replaces. */
+  --text-label: max(0.8125rem, 12px); /* 13px */
   --text-sm: 0.875rem; /* 14px */
   --text-md: 0.9375rem; /* 15px */
   --text-md--line-height: 1.5;
   --text-base: 1rem; /* 16px */
   --text-lg: 1.125rem; /* 18px */
   --text-xl: 1.375rem; /* 22px */
+  /* Amounts (cards, detail, previews). No line-height of its own: amounts set leading-tight. */
+  --text-amount: 1.5rem; /* 24px */
   --text-2xl: 1.75rem; /* 28px */
   --text-3xl: 2.125rem; /* 34px */
+}
+
+/* Dark theme (design system: "Tema oscuro", B.5). Same token names; only the values change. data-theme is set on
+   <html> by the inline script in index.html (before Angular starts, so light never flashes) and by the user menu.
+   Unlayered and after @theme, so it wins over Tailwind's theme layer. Contrast ratios are in the design system. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Category tones in light (design system: "Tema oscuro" > "Categorías"). color-calculation.ts mixes the saved
+   category color with these, so it never needs to know the theme. Light: 15% on white / 55% with black.
+   Before the dark block: same specificity as [data-theme="dark"], so the later rule wins. */
+:root {
+  --cat-bg-amount: 15%;
+  --cat-bg-mix: white;
+  --cat-fg-amount: 55%;
+  --cat-fg-mix: black;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg-app: #15131f;
+  --color-bg-surface: #1e1b2e;
+  --color-bg-surface-soft: #252238;
+  --color-bg-muted: #2b2840;
+  --color-bg-hover: #2a2742;
+
+  --color-primary: #1a73d9;
+  --color-primary-hover: #1668c4;
+  --color-primary-text: #4da3ff;
+  --color-primary-soft: #1b2a47;
+  --color-primary-selected: #1b3359;
+  --color-primary-border: #2f5c99;
+
+  --color-text-primary: #f2f1f8;
+  --color-text-secondary: #b8b4ce;
+  --color-text-tertiary: #9994b4;
+  --color-text-disabled: #5e5a7a;
+
+  --color-border-light: #2e2b45;
+  --color-border-medium: #433f63;
+  --color-border-focus: #4da3ff;
+
+  --color-success: #4ade80;
+  --color-success-soft: #14301f;
+  --color-danger: #f87171;
+  --color-danger-soft: #3a1a22;
+  --color-danger-text: #fca5a5;
+  --color-danger-border: #7f2a35;
+  --color-warning: #fbbf24;
+  --color-warning-soft: #3a2e12;
+  /* success-strong, success-text and danger-strong keep their light values: fills with white text. */
+
+  /* Category tones (badge, avatar, pills): lighter text and a fill mixed with the dark surface. */
+  --cat-bg-amount: 20%;
+  --cat-bg-mix: var(--color-bg-surface);
+  --cat-fg-amount: 60%;
+  --cat-fg-mix: white;
+}
+
+/* Shadows in dark: Tailwind inlines the shadow sizes, but each utility reads its color from --tw-shadow-color.
+   Darker and stronger, only to separate what floats; size and blur stay the same. */
+[data-theme="dark"] .shadow-xs {
+  --tw-shadow-color: rgb(0 0 0 / 0.3);
+}
+[data-theme="dark"] .shadow-sm {
+  --tw-shadow-color: rgb(0 0 0 / 0.35);
+}
+[data-theme="dark"] .shadow-md {
+  --tw-shadow-color: rgb(0 0 0 / 0.45);
+}
+[data-theme="dark"] .shadow-lg {
+  --tw-shadow-color: rgb(0 0 0 / 0.55);
+}
+
+/* Dialog overlay in dark. CDK Dialog uses the overlay's default class; unlayered, this wins over @layer cdk-overlay. */
+[data-theme="dark"] .cdk-overlay-dark-backdrop {
+  background: rgb(5 4 12 / 0.6);
+  backdrop-filter: blur(8px);
+}
+
+/* Focus ring gap: ring-offset-* paints it #fff by default, a white halo in dark. The surface color in both themes;
+   an explicit ring-offset-<color> utility (e.g. ring-offset-bg-app on the canvas) still wins, from the utilities layer. */
+@layer base {
+  * {
+    --tw-ring-offset-color: var(--color-bg-surface);
+  }
+}
+
+/* Fluid scaling with a cap (design system: "Escalabilidad responsive"). Desktop landscape only: the root follows the
+   window's effective height, min(height, width × 9/16), linearly from 14px at 768 to 16px at 1080 and 18px at 1440,
+   and stops there. Every size is in rem, so the whole UI scales with it. Bounds in rem respect the user's font
+   setting; browser zoom still works. Mobile and portrait keep the browser default (16px). */
+@media (min-width: 64rem) and (orientation: landscape) {
+  html {
+    font-size: clamp(0.875rem, calc(0.5673rem + min(0.641vh, 0.3606vw)), 1.125rem);
+  }
 }
 
 body {

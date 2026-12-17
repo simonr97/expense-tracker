@@ -9,7 +9,7 @@
     aria-label="Account menu"
     aria-haspopup="menu"
     aria-controls="user-menu-panel"
-    class="flex h-10 w-10 items-center justify-center rounded-md border border-border-light bg-bg-surface shadow-sm transition-colors hover:border-primary-border focus-visible:border-border-focus focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/12"
+    class="flex h-10 w-10 items-center justify-center rounded-md border border-border-light bg-bg-surface shadow-xs transition-colors hover:border-primary-border focus-visible:border-border-focus focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/12"
   >
     @if(pictureUrl()){
       <img
@@ -23,14 +23,14 @@
     } @else if (userInitials()){
       <span
         aria-hidden="true"
-        class="flex h-8 w-8 items-center justify-center rounded-full bg-primary-soft text-[13px] font-semibold text-primary"
+        class="flex h-8 w-8 items-center justify-center rounded-full bg-primary-soft text-label font-semibold text-primary-text"
       >
         {{userInitials()}}
       </span>
     } @else {
       <span
         aria-hidden="true"
-        class="flex h-8 w-8 items-center justify-center rounded-full bg-primary-soft text-[13px] font-semibold text-primary"
+        class="flex h-8 w-8 items-center justify-center rounded-full bg-primary-soft text-label font-semibold text-primary-text"
       >
         <app-icon-renderer [iconName]="'user'" [iconColor]="'currentColor'" [size]="18" />
       </span>
@@ -40,13 +40,13 @@
   @if(isOpen()){
     <div
       id="user-menu-panel"
-      class="absolute right-0 top-full z-20 mt-2 w-64 rounded-[14px] border border-border-light bg-bg-surface p-1.5 shadow-lg"
+      class="absolute right-0 top-full z-20 mt-2 w-64 rounded-[0.875rem] border border-border-light bg-bg-surface p-1.5 shadow-lg"
     >
       <!-- Account info: plain text, not clickable. Outside role="menu": a menu may only contain menu items. -->
       <div class="flex flex-col gap-0.5 px-2.5 py-2">
         @if(hasName()){
           <p class="truncate text-sm font-medium text-text-primary">{{ currentUser()?.name }}</p>
-          <p class="truncate text-[13px] text-text-secondary">{{ currentUser()?.email }}</p>
+          <p class="truncate text-label text-text-secondary">{{ currentUser()?.email }}</p>
         } @else {
           <p class="truncate text-sm font-medium text-text-primary">{{ currentUser()?.email }}</p>
         }
@@ -55,13 +55,36 @@
       <div class="my-1.5 border-t border-border-light"></div>
 
       <div role="menu" aria-label="Account">
+        <!-- Theme switch (design system: "Menú de usuario", 2026-12-17; here "for now"). menuitemcheckbox + aria-checked
+             carry the state; the switch drawing is decorative. -->
+        <button
+          type="button"
+          role="menuitemcheckbox"
+          [attr.aria-checked]="isDark()"
+          (click)="toggleTheme()"
+          class="flex h-11 w-full items-center gap-2.5 rounded-[0.625rem] px-2.5 text-sm text-text-primary transition-colors hover:bg-bg-hover focus-visible:bg-bg-hover focus-visible:outline-none"
+        >
+          <app-icon-renderer [iconName]="'moon'" [iconColor]="'currentColor'" [size]="16" />
+          Dark mode
+          <span
+            class="ml-auto flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors"
+            [class.bg-primary]="isDark()"
+            [class.bg-border-medium]="!isDark()"
+            aria-hidden="true"
+          >
+            <span
+              class="h-4 w-4 rounded-full bg-white shadow-xs transition-transform motion-reduce:transition-none"
+              [class.translate-x-4]="isDark()"
+            ></span>
+          </span>
+        </button>
         <button
           type="button"
           role="menuitem"
           (click)="signOut()"
           [disabled]="signOutPressed()"
           [attr.aria-busy]="signOutPressed()"
-          class="flex h-11 w-full items-center gap-2.5 rounded-[10px] px-2.5 text-sm text-text-primary transition-colors hover:bg-bg-hover hover:text-primary focus-visible:bg-bg-hover focus-visible:text-primary focus-visible:outline-none disabled:cursor-default disabled:opacity-60 disabled:hover:bg-transparent disabled:hover:text-text-primary"
+          class="flex h-11 w-full items-center gap-2.5 rounded-[0.625rem] px-2.5 text-sm text-text-primary transition-colors hover:bg-bg-hover hover:text-primary-text focus-visible:bg-bg-hover focus-visible:text-primary-text focus-visible:outline-none disabled:cursor-default disabled:opacity-60 disabled:hover:bg-transparent disabled:hover:text-text-primary"
         >
           <app-icon-renderer [iconName]="'log-out'" [iconColor]="'currentColor'" [size]="16" />
           Sign out

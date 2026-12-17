@@ -155,13 +155,12 @@ export class ExpenseForm {
       ? this.expensesService.updateExpense(updatedExpenseId, expenseModel)
       : this.expensesService.postExpense(expenseModel);
     expenseRequest.subscribe({
-      next: (response) => {
+      next: () => {
         this.savingExpense.set(false);
         this.expensesByYearMonth.reload();
         this.summary.reload();
         this.dateRange.reload();
         this.dialogRef.close();
-        console.log('Expense created or updated: ', response);
       },
       error: (err) => {
         this.savingExpense.set(false);

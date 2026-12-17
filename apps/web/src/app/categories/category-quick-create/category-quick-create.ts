@@ -68,11 +68,9 @@ export class CategoryQuickCreate {
   onSubmitNewCategory(event: Event){
     event.preventDefault();
     const categoryName = this.categoryFormModel();
-    console.log(categoryName);
     return this.categorieService.postCategory(categoryName).subscribe({
       next: (response) =>{
         this.createdCategory.emit(response)
-        console.log('Category created: ',response)
       },error: (err) =>{
         console.error('Failed to create a category: ',err)
       }

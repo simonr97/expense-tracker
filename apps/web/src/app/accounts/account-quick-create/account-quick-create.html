@@ -3,7 +3,7 @@
   class="flex w-full flex-col gap-3 rounded-md bg-bg-surface-soft p-4 text-sm"
 >
   <label class="flex flex-col gap-1.5">
-    <span class="text-[13px] text-text-secondary">Account Name</span>
+    <span class="text-label text-text-secondary">Account Name <span class="text-danger-text" aria-hidden="true">*</span></span>
     <input
       type="text"
       [formField]="accountForm.name"
@@ -12,7 +12,7 @@
   </label>
   <button
     type="submit"
-    class="h-11 rounded-md bg-primary px-4 text-sm font-semibold text-white shadow-[0_6px_16px_rgba(10,132,255,0.22)] hover:bg-primary-hover"
+    class="h-11 rounded-md bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover"
   >
     Create Account
   </button>

@@ -8,7 +8,6 @@ import {
   afterNextRender,
   Injector,
 } from '@angular/core';
-import { NgOptimizedImage } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { email, form, FormField, required, submit } from '@angular/forms/signals';
@@ -22,7 +21,7 @@ interface EmailSignInModel {
 
 @Component({
   selector: 'app-login',
-  imports: [IconRenderer, FormField, NgOptimizedImage],
+  imports: [IconRenderer, FormField],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })

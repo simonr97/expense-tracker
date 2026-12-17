@@ -1,6 +1,8 @@
+<!-- One row (design system: "Topbar", unified 2026-12-17, critique F11): the selected month on the left as the page
+     title, right above the band it scopes; the actions on the right. -->
 <header class="flex items-center gap-4">
-  <app-search-input class="max-w-md flex-1" />
-  <app-create-expense-btn />
-  <app-month-selector [(yearMonth)]="selectedYearMonthService.yearMonth" class="ml-auto" />
-  <app-user-menu />
+  <app-month-selector [(yearMonth)]="selectedYearMonthService.yearMonth" class="shrink-0" />
+  <app-search-input class="ml-auto min-w-0 max-w-sm flex-1" />
+  <app-create-expense-btn class="shrink-0" />
+  <app-user-menu class="shrink-0" />
 </header>
