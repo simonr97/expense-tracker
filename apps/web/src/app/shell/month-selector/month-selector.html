@@ -62,6 +62,8 @@
         @for (option of monthOptions(); track option.date.getTime()) {
           @let isSelected = option.date.getTime() === selectedMonth()?.date?.getTime();
           @let isActive = $index === activeIndex();
+          <!-- The click is for the mouse; focus and keys stay on the listbox (aria-activedescendant). -->
+          <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
           <li
             [id]="'month-option-' + $index"
             role="option"

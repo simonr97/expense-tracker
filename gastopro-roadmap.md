@@ -276,7 +276,7 @@ Las reglas están en design-system.md, "Accesibilidad". Los pendientes salen de 
   - Pendiente (baja): la pestaña se llama "Web"; falta un título por ruta. La grilla no tiene nombre.
   - Pendiente (baja): `ColorSwatchPicker` lee el hex en lugar del nombre del color.
 - ⬜ **US B.7.3**: Como desarrollador, quiero que los avisos de accesibilidad del linter sean confiables.
-  - Pendiente: las opciones de `CategorySelect` y `MonthSelector` dan 4 avisos que son falsos positivos (el teclado se maneja en el elemento con foco). Silenciarlos ahí con el motivo escrito y volver las dos reglas a `error` en `eslint.config.js`.
+  - Pendiente: las opciones de `CategorySelect` y `MonthSelector` dan 4 avisos que son falsos positivos (el teclado se maneja en el elemento con foco). **Hecho 2026-12-18:** silenciados ahí con el motivo escrito. Falta volver las dos reglas a `error` en `eslint.config.js` y actualizar su comentario.
 - AC de la feature: se recorre la app completa solo con teclado y después con NVDA (alta, edición y borrado de un gasto, alta de un ingreso, cambio de mes, login).
 
 ### Feature B.8 — Feedback y tiempos *(agregada 2026-12-18, pedida por el usuario; a futuro, sin fecha; por ahora fuera de Alpha 1.0)*
