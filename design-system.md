@@ -156,7 +156,72 @@ Regla común para todo elemento interactivo (navegación, opciones de lista, bot
 
 **Contraste AA en todo el diseño** *(decidido 2026-12-17)*: texto ≥ 4,5:1 contra su fondo (3:1 solo desde 24px, o 18,66px en negrita); indicadores de foco, bordes de controles que marcan estado y gráficos que informan ≥ 3:1. Exentos: deshabilitados y decoración con `aria-hidden` (íconos junto a un título, flechas cuyo texto ya dice lo mismo). Combinación nueva → se calcula antes de usarla y se anota el valor junto al token.
 
-Accesibilidad: botones sin texto llevan `aria-label`; el item de navegación activo lleva `aria-current="page"`; listas de opciones usan `role="listbox"` / `role="option"` + `aria-selected`.
+Nombres, roles, manejo del foco y anuncios: ver "Accesibilidad".
+
+## Accesibilidad *(reglas definidas 2026-12-18; la app todavía no las cumple todas: pendientes en el roadmap, Feature B.7)*
+GastoPro se tiene que poder usar completa **sin mouse** y **sin ver la pantalla**. Objetivo: WCAG 2.2 AA. El contraste y el estilo del foco están en "Estados de interacción"; acá va el comportamiento.
+
+**Sin mouse**
+1. **Todo lo que se hace con click se hace también con teclado.** Las acciones son `<button>` o `<a>`, no un `<div>` con `(click)`.
+2. **El foco siempre se ve y sigue el orden visual.** Nada de `tabindex` mayor que 0.
+3. **Al abrir algo (diálogo, panel, menú, lista), el foco entra; al cerrarlo, vuelve a lo que lo abrió.** Si ese elemento ya no existe (por ejemplo, la fila borrada), va al contenedor más cercano. Nunca se pierde.
+   - Excepción: en un combobox el foco se queda en el disparador y la opción activa se indica con `aria-activedescendant`.
+4. **Escape cierra lo último que se abrió**, y solo eso: una lista dentro de un diálogo no cierra el diálogo.
+5. **Listas y menús se recorren con flechas**, con Home/End para los extremos. La opción activa siempre queda a la vista (`scrollIntoView` con `block: 'nearest'`).
+6. **El primer Tab ofrece "Skip to content"**, visible solo con foco, que lleva al `<main>`.
+
+**Sin ver la pantalla**
+7. **Todo tiene nombre.**
+   - Cada ruta, su propio título de página.
+   - Las zonas de la página, `aria-label` o `aria-labelledby`.
+   - Los botones sin texto, `aria-label`. El item de navegación activo, `aria-current="page"`.
+   - Las opciones de color, el nombre del color y no el hex.
+8. **Nada se comunica solo con color, ícono o posición.** Los íconos decorativos van con `aria-hidden="true"` y el dato va también en texto (`sr-only` si no se ve).
+9. **Todo cambio se anuncia:** guardado, borrado, error, carga y cambio de mes. Lo informativo con `aria-live="polite"`; los errores con `role="alert"`. No se anuncia lo que cambia con cada tecla (la vista previa).
+10. **Cada error de formulario está unido a su campo** con `aria-invalid` y `aria-describedby`. Si el envío falla por validación, el foco va al primer campo con error.
+
+**Patrones**
+- **Listbox / combobox:** `role="listbox"`, `role="option"` + `aria-selected`. El `(click)` de cada opción es solo para el mouse: el teclado se maneja en el elemento que tiene el foco.
+- **Menú:** `role="menu"` + `menuitem` / `menuitemcheckbox`, con flechas.
+- **Diálogo:** CDK Dialog con `ariaLabelledBy`; las confirmaciones, `role="alertdialog"` y foco inicial en Cancel.
+
+**Cómo se revisa:** recorrer la pantalla solo con teclado y después con un lector de pantalla (NVDA en Windows). El linter mira cada elemento por separado: no detecta foco perdido ni cambios sin anunciar.
+
+## Feedback y tiempos *(propuesta 2026-12-18; a futuro, nada implementado: pendientes en el roadmap, Feature B.8)*
+Cómo se tiene que **sentir** la app al usarla. GastoPro es de uso diario: cada respuesta tiene que seguir siendo cómoda la vez número cien.
+
+**1. Percepción entre sentidos (cross-modal): lo que se toca, responde**
+- **Estado "presionado"** en todo botón: se achica a 97-98% y se oscurece un paso, en unos 100 ms; al soltar vuelve. Un control deshabilitado no responde.
+- **Tres respuestas en toda la app**, siempre con el mismo significado: **toque** (apretar), **éxito** (guardado) y **advertencia** (borrar, error).
+- Cada una puede sumar sonido y vibración **solo en la app mobile** (roadmap L.1.1), con el sonido apagado por defecto. En la web, solo la parte visual.
+
+**2. Habituación: lo que se repite igual se deja de ver**
+- Confirmación solo para lo que no se puede deshacer (borrar). Lo demás se hace y se avisa después.
+- El énfasis fuerte (rojo, modal, animación) se reserva para lo poco frecuente.
+
+**3. Progresión predecible: se sabe qué viene y la app se adelanta**
+- Después de cada acción se ve dónde quedó el resultado (por ejemplo, la fila nueva se resalta un momento).
+- Al cargar no salta nada: el contenido que viene ocupa su lugar desde el principio.
+- Los formularios proponen el valor más probable, siempre visible y editable.
+
+**4. Tiempo ocupado: nunca una pantalla vacía**
+
+| Espera | Qué se muestra |
+|---|---|
+| Menos de 0,4 s | Nada, para que no parpadee |
+| Desde 0,4 s | Qué se está cargando: "Loading November…" |
+| Desde 3 s | "Still working on it…" |
+| Desde 8 s | "This is taking longer than usual", con "Try again" |
+
+- El mensaje cambia según el tiempo que pasó, no al azar: las frases rotativas cansan. Siempre dice la verdad y nunca se demora una respuesta para mostrarlo.
+- "Try again" solo al leer datos. Al guardar no se ofrece mientras el pedido sigue en curso: podría duplicar el gasto.
+
+**5. Ley de Hick: menos opciones a la vez**
+- Una sola acción principal por pantalla o diálogo.
+- Lo secundario (crear una cuenta o una categoría) no compite con los campos. **Por decidir:** llevar "+ Create X" al final de la lista. Esa ubicación se descartó el 2026-11-01, cuando abría un submenú lateral; ahora abriría el mismo formulario en la columna derecha. Mientras no se decida, vale el pill junto al label (ver "Botones").
+- En listas largas, primero lo más usado.
+
+**Movimiento:** 100-150 ms para respuestas y 150-300 ms para cambios de estado; la salida, más rápida que la entrada; sin rebotes. Con `prefers-reduced-motion` se saca el cambio de tamaño y queda el de color. Los anuncios para lectores de pantalla siguen la regla 9 de "Accesibilidad".
 
 ## Botones
 - **Primario** (Add Expense, Create Expense, Create Category): `h-11 rounded-md bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover`, sin sombra (2026-12-17: se quitó `shadow-[0_6px_16px_rgba(10,132,255,0.22)]`, ver "Sombras"). Deshabilitado (ej. mientras guarda): `disabled:cursor-default disabled:opacity-60 disabled:hover:bg-primary`, y el texto cambia a la acción en curso ("Saving..."). Con ícono (ej. Add Expense): `flex items-center gap-2`, ícono de 20px con `currentColor` a la izquierda del texto; foco `focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/12`.

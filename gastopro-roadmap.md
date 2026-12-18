@@ -8,7 +8,7 @@ Organización completa del proyecto en Epics → Features → User Stories con A
 
 ## Hito 1 — Resumen completo = **Alpha 1.0** *(definido 2026-10-13; nombrado y ampliado con ingresos el 2026-10-18)*
 - **Alpha 1.0** es el nombre de la primera release oficial y equivale al Hito 1. Su alcance incluye ahora la **Epic M (Ingresos)**.
-- **Definición de terminado:** todas las US de las Epics A, B, C (**excepto la Feature C.4, comparar gastos, movida fuera de Alpha 1.0 el 2026-11-09**), D, **M** (ingresos) y **N** (monedas), ambas agregadas el 2026-10-18, están hechas, más la Feature **E.1** (cuentas con métodos de pago, adelantada desde la Epic E el 2026-10-18). **Actualización 2026-11-14: la Alpha 1.0 también incluye la Epic O (autenticación con Google y aislamiento de datos por usuario)**, porque la prueba la harán conocidos del usuario y sin login cada uno vería los gastos de los demás. Después, el resto de las pestañas (Epics E en adelante) se construyen reutilizando lo aprendido y los componentes del resumen.
+- **Definición de terminado:** todas las US de las Epics A, B, C (**excepto la Feature C.4, comparar gastos, movida fuera de Alpha 1.0 el 2026-11-09, y las Features B.7, accesibilidad, y B.8, feedback y tiempos, que por ahora quedan fuera desde el 2026-12-18**), D, **M** (ingresos) y **N** (monedas), ambas agregadas el 2026-10-18, están hechas, más la Feature **E.1** (cuentas con métodos de pago, adelantada desde la Epic E el 2026-10-18). **Actualización 2026-11-14: la Alpha 1.0 también incluye la Epic O (autenticación con Google y aislamiento de datos por usuario)**, porque la prueba la harán conocidos del usuario y sin login cada uno vería los gastos de los demás. Después, el resto de las pestañas (Epics E en adelante) se construyen reutilizando lo aprendido y los componentes del resumen.
 - **Decisión (2026-10-18, simplificada 2026-10-20): los métodos de pago (E.1.1–E.1.4) entran en Alpha 1.0 en versión simple:** tabla `PaymentMethod` independiente de la cuenta, con "Cash" como método por defecto y creación libre por el usuario. La jerarquía institución → cuenta → método y las reglas ligadas a la cuenta se difieren (ver "Decisiones diferidas"). Se hace antes de C.1.2 y C.2.1 porque cambia el modelo de `Expense`.
 - **Decisión (2026-10-18, acotada 2026-10-20): monedas en Alpha 1.0 (Epic N), limitadas a ARS y USD.** Cada movimiento tiene su moneda; los montos de monedas distintas **no se suman**, se muestran separados (una línea por moneda en las cards). Sin conversión. El modelo y los formularios van antes de C.1.2 y C.2.1 por la misma razón que los métodos de pago.
 - **Decisión (2026-10-18), amplía la opción (a):** Alpha 1.0 incluye los **ingresos** (Epic M). En el Resumen, las cards pasan a ser: **Ingresos del mes** (real), **Gasto mensual** (real), **Net balance** del mes = ingresos − gastos (real) y **Facturas recurrentes** (placeholder). "Presupuesto restante" y "Ahorro estimado" salen de Alpha 1.0 (se solapan con el balance; se reevalúan en la Epic E). Sigue siendo una grilla de cuatro cards, sin cambio de layout.
@@ -259,6 +259,45 @@ Organización completa del proyecto en Epics → Features → User Stories con A
     - **Problema general que bloquea** (el servidor no responde, sesión vencida cuando exista el login de la Epic O): **banner arriba de la página**, fijo hasta que se resuelva (es el "banner de error del servidor" pendiente del design system).
   - AC del toast de error: no se va solo (o tarda bastante más que el de éxito) y se cierra con la X; se anuncia con `role="alert"` / `aria-live="assertive"`; el mensaje dice qué hacer ("Couldn't delete "Mercado Libre". Check your connection and try again."); opcional, un botón "Retry" que repite la misma acción.
   - El texto sale de `toUiError(err)` (por `code` del contrato `ApiErrorResponse`, incluido el status 0); cada lugar decide dónde mostrarlo. Relacionada con F.1.2 y con los errores pendientes de C.3.1 y C.3.2.
+
+### Feature B.7 — Accesibilidad *(agregada 2026-12-18, pedida por el usuario; pendiente, sin fecha; por ahora fuera de Alpha 1.0)*
+Las reglas están en design-system.md, "Accesibilidad". Los pendientes salen de leer el código el 2026-12-18; **no se probaron** con teclado ni con lector de pantalla.
+
+- ⬜ **US B.7.1**: Como usuario que no usa mouse, quiero hacer todo con el teclado, sin perder de vista dónde estoy.
+  - Pendiente (alta): al elegir un gasto, el foco no entra al panel de detalle; al cerrarlo o borrar el gasto, se pierde.
+  - Pendiente (media): el menú de usuario no se recorre con flechas, el foco no entra al abrirlo y Escape no lo devuelve al avatar.
+  - Pendiente (media): en `CategorySelect`, la opción activa puede quedar fuera de la parte visible de la lista (falta `scrollIntoView`, como en `MonthSelector`).
+  - Pendiente (baja): falta el enlace "Skip to content".
+  - Por verificar: cómo se selecciona una fila de AG Grid con el teclado.
+- ⬜ **US B.7.2**: Como usuario que no ve la pantalla, quiero que el lector me diga qué hay, qué cambió y qué falló.
+  - Pendiente (alta): si falla guardar un ingreso o borrar un gasto, el error solo va a la consola; al guardar un gasto se muestra solo el 400. Se resuelve con B.6.2.
+  - Pendiente (alta): si falta la categoría, el formulario de gasto no avisa y se envía igual. Los errores tienen que quedar unidos a su campo.
+  - Pendiente (media): no se anuncia que algo se guardó o se borró (se resuelve con B.6.1), ni la apertura del detalle, ni el cambio de mes.
+  - Pendiente (baja): la pestaña se llama "Web"; falta un título por ruta. La grilla no tiene nombre.
+  - Pendiente (baja): `ColorSwatchPicker` lee el hex en lugar del nombre del color.
+- ⬜ **US B.7.3**: Como desarrollador, quiero que los avisos de accesibilidad del linter sean confiables.
+  - Pendiente: las opciones de `CategorySelect` y `MonthSelector` dan 4 avisos que son falsos positivos (el teclado se maneja en el elemento con foco). Silenciarlos ahí con el motivo escrito y volver las dos reglas a `error` en `eslint.config.js`.
+- AC de la feature: se recorre la app completa solo con teclado y después con NVDA (alta, edición y borrado de un gasto, alta de un ingreso, cambio de mes, login).
+
+### Feature B.8 — Feedback y tiempos *(agregada 2026-12-18, pedida por el usuario; a futuro, sin fecha; por ahora fuera de Alpha 1.0)*
+Cómo se siente la app al usarla, en base a cinco principios: percepción entre sentidos, habituación, progresión predecible, tiempo ocupado y ley de Hick. Las reglas propuestas están en design-system.md, "Feedback y tiempos". Los hallazgos salen de leer el código el 2026-12-18, sin ver la app en pantalla ni medir tiempos. En orden sugerido:
+
+- ⬜ **US B.8.1**: Como usuario, quiero sentir que aprieto los botones.
+  - Hoy ningún botón tiene estado "presionado". Es solo CSS.
+- ⬜ **US B.8.2**: Como usuario, quiero ver siempre algo mientras espero, y saber qué se está cargando.
+  - Al abrir la app la pantalla queda vacía hasta que responde el servidor (`authGuard` espera al usuario antes de dibujar): mostrar el logo y la estructura de la página.
+  - Al cambiar de mes, la grilla se vacía, baja a 4 filas y vuelve a crecer: mantener la altura, con filas grises.
+  - Mensajes según el tiempo de espera (0,4 s, 3 s y 8 s).
+- ⬜ **US B.8.3**: Como usuario, quiero ver dónde quedó lo que guardé.
+  - Resaltar un momento la fila nueva o editada, junto con el toast de B.6.1.
+  - Por decidir: qué pasa si el gasto es de otro mes (decisión ya abierta en el filtro por mes).
+- ⬜ **US B.8.4**: Como usuario, quiero que solo me pidan confirmación cuando importa.
+  - Propuesta: sacar la confirmación al editar y dejarla para borrar. Depende de B.6.1; retoma la consecuencia anotada ahí y cambiaría lo hecho en C.3.1.
+- ⬜ **US B.8.5**: Como usuario, quiero cargar un gasto con menos decisiones.
+  - Proponer la fecha de hoy y la última cuenta y método de pago usados. Hoy solo vienen ARS y "Completed".
+  - Por decidir: llevar los cuatro "Create…" al final de cada lista, abriendo el mismo formulario en la columna derecha. Retoma una ubicación descartada el 2026-11-01 (entonces con submenú lateral) y cambiaría el pill al lado del label (2026-11-02).
+- ⬜ **US B.8.6**: Como usuario de la app mobile, quiero respuestas con vibración y, si la activo, con sonido.
+  - Depende de L.1.1. Sonido apagado por defecto.
 
 ---
 
