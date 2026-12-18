@@ -476,6 +476,12 @@ Cómo se siente la app al usarla, en base a cinco principios: percepción entre 
 - ⬜ **US F.2.2** *(reformulada 2026-10-30)*: La creación de cuenta se hace en el panel derecho del modal (ver F.3.4), no en un panel anidado del selector.
   - Texto anterior: "Mismo patrón para el selector de Cuenta, con el panel de creación simplificado".
   - AC: Reuso de `SearchableSelect` parametrizado — el contenido del panel interno (formulario completo de categoría vs. formulario simple de cuenta) se pasa como contenido proyectado/parametrizable, no hardcodeado dentro del componente genérico.
+- ⬜ **US F.2.3** *(agregada 2026-12-18, pedida por el usuario; a futuro, sin fecha)*: Como usuario, quiero que cada dropdown muestre primero mis 4 opciones más usadas y una quinta que abra la lista completa, para elegir más rápido.
+  - Comportamiento en design-system.md, "Dropdowns / Popovers" (lista corta). Alcance: categoría, comercio, cuenta y método de pago; no aplica a la moneda ni al mes.
+  - Paso 1, API: hoy las listas llegan sin orden ni cantidad de usos. Tienen que traer ese dato (últimos 3 meses). La cuenta se cuenta por separado en gastos y en ingresos.
+  - Paso 2, control genérico: hoy solo Category tiene dropdown propio (`CategorySelect`); los demás son `<select>` nativos, que no pueden mostrar una lista corta. Hacerlo reutilizable para todos, con el `scrollIntoView` pendiente de B.7.1.
+  - Paso 3: reemplazar los cuatro `<select>` nativos (tres en gastos, uno en ingresos).
+  - Relacionada con B.8.5: si "Create…" también pasara al final de la lista, habría dos acciones juntas debajo de las opciones. Decidirlo en conjunto.
 
 ### Feature F.3 — Modal centrado
 - ✅ **US F.3.1** *(hecho el 2026-11-01)*: Como usuario, quiero que "Agregar gasto" abra un modal centrado sobre el dashboard, con overlay translúcido de fondo.

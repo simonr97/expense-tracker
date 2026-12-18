@@ -361,6 +361,24 @@ Se cierran con click afuera (`host: { '(document:click)': … }`) y con Escape (
 - Disparador con forma de input y lista con el estilo de arriba (igual que el selector de mes). Posicionado con `@angular/cdk/overlay` para que no lo corte el `overflow` del modal.
 - Genérico (opciones + template por opción), para reutilizarlo después en Account, Paid To y Payment Method.
 
+**Lista corta: las 4 más usadas + "Show all"** *(propuesta 2026-12-18, pedida por el usuario; a futuro, sin implementar: roadmap US F.2.3)*. El dropdown abre con pocas opciones, para decidir rápido (ver "Feedback y tiempos", ley de Hick):
+```
+Food            ✓
+Transport
+Home
+Health
+─────────────────
+Show all (12)   ⌄
+```
+- **Dónde:** Category, Paid To, Account y Payment Method (gastos) y Account (ingresos). **No** en Currency (son 2 opciones) ni en el selector de mes (se busca por fecha, no por uso).
+- **Con 5 opciones o menos se muestran todas**, sin "Show all": ocuparía el mismo lugar que la opción que esconde.
+- **Más usadas:** por cantidad de usos en los últimos 3 meses; si empatan, la usada más recientemente. Si no alcanzan 4 con uso, se completa por orden alfabético. El orden no cambia mientras la lista está abierta.
+- **La opción elegida siempre se ve:** si no está entre las 4, ocupa el cuarto lugar.
+- **"Show all (N)"** agranda la misma lista, sin cerrarla ni elegir nada: las 4 quedan donde estaban y abajo sigue el resto, en orden alfabético y con scroll. Al volver a abrir, empieza corta otra vez.
+- **Teclado:** se llega con las flechas como a una opción más. Enter o Espacio la agrandan y la opción activa pasa a la primera nueva.
+- **Estilo:** `text-primary-text font-semibold`, separada con `border-t border-border-light`, con chevron de 16px.
+- Un `<select>` nativo no puede hacer esto: necesita el control propio y genérico de arriba.
+
 **Creación de entidades: ya no hay submenú dentro del dropdown** *(decidido 2026-11-01)*. El patrón anterior (acción "+ New X" al final del dropdown con submenú lateral) queda descartado. La creación se hace en la **columna derecha del modal** (ver "Modal Add Expense"), con el formulario de cada entidad (sin marco compartido), abierta desde la acción "+ Create X" junto al label del campo. Se mantienen:
 - Regla UX: **"Primero seleccionar. Crear solo si no existe."**
 - La entidad recién creada queda **autoseleccionada**.
