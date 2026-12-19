@@ -1,13 +1,13 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ExpensesService } from '../expenses';
-import { ClientSideRowModelModule, ColDef, ModuleRegistry, RowSelectionModule, RowSelectionOptions, themeQuartz, SelectionChangedEvent, GetRowIdParams, GridApi, GridReadyEvent, CellStyleModule  } from 'ag-grid-community';
+import { ClientSideRowModelModule, ColDef, ModuleRegistry, RowSelectionModule, RowSelectionOptions, themeQuartz, SelectionChangedEvent, GetRowIdParams, GridApi, GridReadyEvent, CellStyleModule, LocaleModule } from 'ag-grid-community';
 import { AgGridAngular } from 'ag-grid-angular';
 import { CategoryBadgeCellRenderer } from './category-badge-cell-renderer/category-badge-cell-renderer';
 import { Expense } from '../expenses.model';
 import { StatusBadgeCellRenderer } from './status-badge-cell-renderer/status-badge-cell-renderer';
 import { formatAmount, formatDate } from '../../shared/field-formatter';
 
-ModuleRegistry.registerModules([ClientSideRowModelModule,RowSelectionModule,CellStyleModule]);
+ModuleRegistry.registerModules([ClientSideRowModelModule,RowSelectionModule,CellStyleModule,LocaleModule]);
 
 // Row and header heights in rem: the theme below and the grid height (gridHeightRem) both read them.
 const ROW_HEIGHT_REM = 2.75;
