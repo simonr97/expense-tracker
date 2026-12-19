@@ -513,7 +513,7 @@ montos:    min-h-28 (@7xl: min-h-20), una línea por moneda; income/expenses tex
 operador:  íconos Lucide `minus` y `equal` de 24px en text-text-tertiary, aria-hidden, alineados con los montos (mt-12 = p-4 + h-6 + gap-2; h-28, @7xl: h-20); solo desde @3xl
 comparación: text-xs, debajo de su monto; desde @7xl (banda de 80rem) al lado, en la misma línea. Cambian todas juntas
 pie:       mx-4 mt-1 border-t border-border-light pt-3 text-xs, flex wrap justify-between:
-           "Changes vs. <mes anterior>" (text-text-tertiary) · "Most used category [pastilla] · N expenses"
+           "Changes vs. <mes anterior>" (text-text-tertiary) · "Most used category [CategoryBadge] · N expenses"
 ```
 - **Por qué una banda:** cuatro cards del mismo tamaño dicen que los cuatro datos pesan lo mismo, y no es así. La cuenta con operadores muestra la relación (el Net sale de los otros dos) sin un gráfico.
 - **Container queries, no media queries:** la banda se adapta al ancho de `<main>`, que cambia al abrir Expense Detail. Por debajo de `@xl` (36rem) las celdas se apilan; entre `@xl` y `@3xl` (48rem) van en tres columnas sin operadores; desde `@3xl` aparecen los operadores. Los operadores son `hidden` y no ocupan columna.
@@ -530,7 +530,7 @@ pie:       mx-4 mt-1 border-t border-border-light pt-3 text-xs, flex wrap justif
   - Lectores de pantalla: cada comparación empieza con "vs. <mes anterior>:" en `sr-only`.
 - **Flecha de 14px:** la dirección sigue al valor (`arrow-up` / `arrow-down` / `equal`); el color dice si es bueno: `text-success` / `text-danger` / `text-text-tertiary`. Decorativa (`aria-hidden`): el texto queda en `text-text-secondary` y su signo lleva el significado.
 - **Pie solo con mes:** sin mes seleccionado (usuario sin movimientos) el pie no se muestra; quedaría la divisoria sola.
-- **Categoría más usada** (en el pie, a la derecha): "Most used category" en `text-text-secondary`, el nombre en pastilla chica (`rounded-full px-2.5 py-0.5 text-xs font-semibold`, tonos de `color-calculation.ts`, truncable con `max-w-48`) y "· N expenses" en `text-text-tertiary`. Sin categoría (o con error) no se muestra.
+- **Categoría más usada** (en el pie, a la derecha): "Most used category" en `text-text-secondary`, la categoría como `CategoryBadge` (`sm`), igual que en la grilla y la dona *(2026-12-19, pedido del usuario; antes, una pastilla propia sin ícono)*, y "· N expenses" en `text-text-tertiary`. Sin categoría (o con error) no se muestra.
 - **Carga** (solo la primera; en un `reload()` quedan los números viejos): dos barras `h-7 animate-pulse rounded-sm bg-border-medium motion-reduce:animate-none` en cada zona de montos, `aria-hidden`; la banda lleva `aria-busy`. **Error** *(2026-12-17, critique F10)*: un **solo aviso para toda la banda** en lugar de las celdas (antes "Couldn't load" en cada una, sin forma de reintentar ni aviso a lectores de pantalla): ícono `circle-alert` 20px `text-danger` (`aria-hidden`), "Couldn't load the monthly summary." en `text-sm font-medium text-text-primary` con `role="alert"`, y a la derecha el botón secundario "Try again" (`h-10 font-medium`, ver Botones) que llama a `reload()`. Mientras reintenta, el botón se deshabilita y dice "Trying again…". La banda conserva la card y su padding; el aviso va en una fila `flex flex-wrap items-center justify-between gap-4 p-4`.
 
 ## Modal Add Expense *(decidido 2026-11-01; layout de dos columnas y estado del panel implementados, compila, sin verificar visualmente; F.3.1 a F.3.6)*

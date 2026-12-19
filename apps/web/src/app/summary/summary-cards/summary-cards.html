@@ -175,19 +175,14 @@
       >
         <span class="text-text-tertiary">Changes vs. {{ previousMonthLabel() }}</span>
         @if (summary()?.mostUsedCategory; as category) {
-          <p class="flex min-w-0 items-center gap-2 text-text-secondary">
+          <!-- div, not p: the badge renders a div inside. -->
+          <div class="flex min-w-0 items-center gap-2 text-text-secondary">
             <span class="shrink-0">Most used category</span>
-            <span
-              class="max-w-48 truncate rounded-full px-2.5 py-0.5 font-semibold"
-              [style.color]="categoryColors()?.text"
-              [style.background-color]="categoryColors()?.background"
-            >
-              {{ category.name }}
-            </span>
+            <app-category-badge class="flex" [category]="category" />
             <span class="shrink-0 text-text-tertiary">· {{ categoryCountLabel() }}</span>
-          </p>
+          </div>
         } @else if (getSummary.isLoading() && !summary()) {
-          <div class="h-5 w-56 animate-pulse rounded-full bg-border-medium motion-reduce:animate-none" aria-hidden="true"></div>
+          <div class="h-5.75 w-56 animate-pulse rounded-full bg-border-medium motion-reduce:animate-none" aria-hidden="true"></div>
         }
       </footer>
     }
