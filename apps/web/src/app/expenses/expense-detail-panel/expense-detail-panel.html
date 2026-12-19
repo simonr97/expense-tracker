@@ -3,7 +3,6 @@
     <app-expense-detail [expense]="expense"/>
     <!-- Goes to SidePanel's fixed footer. Button values from the design system ("Botones"): secondary and destructive. -->
     <div panelActions class="flex w-full gap-3">
-      <!-- TODO(simon): confirmation before deleting (US C.3.2) -->
       <button
         type="button"
         (click)="onDeleteClicked()"

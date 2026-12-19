@@ -7,147 +7,151 @@
   [attr.aria-busy]="loading()"
   class="@container h-64 rounded-lg border border-border-light bg-bg-surface p-8 shadow-xs"
 >
-  @if(expensesSource.error()){
-  <div class="flex flex-wrap items-center justify-between gap-4">
-    <div class="flex min-w-0 items-center gap-3">
-      <span class="flex shrink-0 text-danger" aria-hidden="true">
-        <app-icon-renderer [iconName]="'circle-alert'" [iconColor]="'currentColor'" [size]="20" />
-      </span>
-      <p role="alert" class="text-sm font-medium text-text-primary">Couldn't load the expenses by category.</p>
+  @if (expensesSource.error()) {
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex min-w-0 items-center gap-3">
+        <span class="flex shrink-0 text-danger" aria-hidden="true">
+          <app-icon-renderer [iconName]="'circle-alert'" [iconColor]="'currentColor'" [size]="20" />
+        </span>
+        <p role="alert" class="text-sm font-medium text-text-primary">
+          Couldn't load the expenses by category.
+        </p>
+      </div>
+      <button
+        type="button"
+        (click)="reloadExpenses()"
+        [disabled]="loading()"
+        class="h-10 shrink-0 rounded-md border border-border-medium bg-bg-surface px-4 text-sm font-medium text-text-primary transition-colors hover:border-primary-border hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary disabled:cursor-default disabled:opacity-60 disabled:hover:border-border-medium disabled:hover:bg-bg-surface"
+      >
+        {{ loading() ? 'Trying again…' : 'Try again' }}
+      </button>
     </div>
-    <button
-      type="button"
-      (click)="reloadExpenses()"
-      [disabled]="loading()"
-      class="h-10 shrink-0 rounded-md border border-border-medium bg-bg-surface px-4 text-sm font-medium text-text-primary transition-colors hover:border-primary-border hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary disabled:cursor-default disabled:opacity-60 disabled:hover:border-border-medium disabled:hover:bg-bg-surface"
-    >
-    {{ loading() ? 'Trying again…' : 'Try again' }}
-    </button>
-  </div>
   } @else {
-  <div class="flex h-full gap-8">
-    <!-- ─────────────── Donut ─────────────── -->
-    <!-- aria-hidden: the list next to it says the same in text. -->
-  @if(loading()){
-      <div class="hidden h-48 w-48 shrink-0 animate-pulse rounded-full bg-border-medium p-6 motion-reduce:animate-none @min-[30rem]:block" aria-hidden="true">
-    <div class="h-full w-full rounded-full bg-bg-surface"></div>
-  </div>
-  }
-   @else if(expensesByCategory().length > 0){
-    <div
-      class="relative hidden h-48 w-48 shrink-0 @min-[30rem]:block"
-      aria-hidden="true"
-      (mousemove)="movePointer($event)"
-    >
-
-      <ag-charts class="absolute -inset-1 block" [options]="chartOptions()" />
-      <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-        <span class="text-base font-semibold leading-tight whitespace-nowrap text-text-primary tabular-nums">{{ formatAmount(grandTotal(), currency()) }}</span>
-        <span class="text-label text-text-secondary">Total</span>
-      </div>
-      <!-- Hover: the badge sits above the mouse and follows it. pointer-events-none: it never blocks the segment. -->
-      @if (hoveredCategory(); as category) {
+    <div class="flex h-full gap-8">
+      <!-- aria-hidden: the list next to it says the same in text. -->
+      @if (loading()) {
         <div
-          class="pointer-events-none absolute z-10 flex -translate-x-1/2 -translate-y-[calc(100%+0.75rem)] rounded-lg shadow-md"
-          [style.left.px]="pointer().x"
-          [style.top.px]="pointer().y"
+          class="hidden h-48 w-48 shrink-0 animate-pulse rounded-full bg-border-medium p-6 motion-reduce:animate-none @min-[30rem]:block"
+          aria-hidden="true"
         >
-          <app-category-badge [category]="category" />
+          <div class="h-full w-full rounded-full bg-bg-surface"></div>
         </div>
-      }
-    </div>
-    }
-    <!-- ─────────────── Title, currency and list ─────────────── -->
-    <div class="flex min-w-0 flex-1 flex-col gap-4">
-      <div class="flex h-6 items-center justify-between gap-4">
-        <div class="flex min-w-0 items-center gap-2">
-          <!-- Decorative icon (aria-hidden), like the band's. -->
-          <span class="flex shrink-0 text-primary-text" aria-hidden="true">
-            <app-icon-renderer [iconName]="'chart-pie'" [iconColor]="'currentColor'" [size]="20" />
-          </span>
-          <h2 id="category-chart-title" class="truncate text-sm font-semibold text-text-primary">Expenses by category</h2>
-        </div>
-
-        <!-- Currency: a styled radio group, so the arrow keys work (same idea as Expense | Income).
-             h-8 in an h-6 row on purpose: it stays centered and the title keeps the band's height. -->
-      @if(hasBothCurrencies()){
-        <fieldset class="flex h-8 shrink-0 divide-x divide-border-light overflow-hidden rounded-sm border border-border-medium">
-          <legend class="sr-only">Currency</legend>
-          @for (option of currencies; track option) {
-            <label class="flex cursor-pointer">
-              <input
-                type="radio"
-                name="category-chart-currency"
-                class="peer sr-only"
-                [value]="option"
-                [checked]="option === currency()"
-                (change)="currency.set(option)"
-              />
-              <span
-                class="flex items-center px-2.5 text-xs transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-inset peer-focus-visible:ring-primary-text"
-                [class]="
-                  option === currency()
-                    ? 'bg-primary-selected font-semibold text-primary-text'
-                    : 'text-text-secondary hover:bg-bg-hover'
-                "
-                >{{ option }}</span
-              >
-            </label>
+      } @else if (expensesByCategory().length > 0) {
+        <div
+          class="relative hidden h-48 w-48 shrink-0 @min-[30rem]:block"
+          aria-hidden="true"
+          (mousemove)="movePointer($event)"
+        >
+          <ag-charts class="absolute -inset-1 block" [options]="chartOptions()" />
+          <div
+            class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"
+          >
+            <span
+              class="text-base font-semibold leading-tight whitespace-nowrap text-text-primary tabular-nums"
+              >{{ formatAmount(grandTotal(), currency()) }}</span
+            >
+            <span class="text-label text-text-secondary">Total</span>
+          </div>
+          <!-- Hover: the badge sits above the mouse and follows it. pointer-events-none: it never blocks the segment. -->
+          @if (hoveredCategory(); as category) {
+            <div
+              class="pointer-events-none absolute z-10 flex -translate-x-1/2 -translate-y-[calc(100%+0.75rem)] rounded-lg shadow-md"
+              [style.left.px]="pointer().x"
+              [style.top.px]="pointer().y"
+            >
+              <app-category-badge [category]="category" />
+            </div>
           }
-        </fieldset>
-      }
-      </div>
-
-      <!-- Subgrid: every row shares the columns, so shares and amounts line up whatever their length. -->
-      @if(loading()){
-        <!-- Same shape as the list rows (dot, name, share, amount), so nothing moves when the data arrives. -->
-        <div class="flex flex-1 flex-col gap-1.5" aria-hidden="true">
-          <div class="flex h-5 items-center gap-3">
-            <div class="h-2.5 w-2.5 shrink-0 rounded-full animate-pulse bg-border-medium motion-reduce:animate-none"></div>
-            <div class="h-3.5 w-24 rounded-sm animate-pulse bg-border-medium motion-reduce:animate-none"></div>
-            <div class="ml-auto h-3.5 w-8 rounded-sm animate-pulse bg-border-medium motion-reduce:animate-none"></div>
-            <div class="ml-3 h-3.5 w-20 rounded-sm animate-pulse bg-border-medium motion-reduce:animate-none"></div>
-          </div>
-          <div class="flex h-5 items-center gap-3">
-            <div class="h-2.5 w-2.5 shrink-0 rounded-full animate-pulse bg-border-medium motion-reduce:animate-none"></div>
-            <div class="h-3.5 w-32 rounded-sm animate-pulse bg-border-medium motion-reduce:animate-none"></div>
-            <div class="ml-auto h-3.5 w-8 rounded-sm animate-pulse bg-border-medium motion-reduce:animate-none"></div>
-            <div class="ml-3 h-3.5 w-20 rounded-sm animate-pulse bg-border-medium motion-reduce:animate-none"></div>
-          </div>
-          <div class="flex h-5 items-center gap-3">
-            <div class="h-2.5 w-2.5 shrink-0 rounded-full animate-pulse bg-border-medium motion-reduce:animate-none"></div>
-            <div class="h-3.5 w-20 rounded-sm animate-pulse bg-border-medium motion-reduce:animate-none"></div>
-            <div class="ml-auto h-3.5 w-8 rounded-sm animate-pulse bg-border-medium motion-reduce:animate-none"></div>
-            <div class="ml-3 h-3.5 w-20 rounded-sm animate-pulse bg-border-medium motion-reduce:animate-none"></div>
-          </div>
-          <div class="flex h-5 items-center gap-3">
-            <div class="h-2.5 w-2.5 shrink-0 rounded-full animate-pulse bg-border-medium motion-reduce:animate-none"></div>
-            <div class="h-3.5 w-28 rounded-sm animate-pulse bg-border-medium motion-reduce:animate-none"></div>
-            <div class="ml-auto h-3.5 w-8 rounded-sm animate-pulse bg-border-medium motion-reduce:animate-none"></div>
-            <div class="ml-3 h-3.5 w-20 rounded-sm animate-pulse bg-border-medium motion-reduce:animate-none"></div>
-          </div>
-          <div class="flex h-5 items-center gap-3">
-            <div class="h-2.5 w-2.5 shrink-0 rounded-full animate-pulse bg-border-medium motion-reduce:animate-none"></div>
-            <div class="h-3.5 w-24 rounded-sm animate-pulse bg-border-medium motion-reduce:animate-none"></div>
-            <div class="ml-auto h-3.5 w-8 rounded-sm animate-pulse bg-border-medium motion-reduce:animate-none"></div>
-            <div class="ml-3 h-3.5 w-20 rounded-sm animate-pulse bg-border-medium motion-reduce:animate-none"></div>
-          </div>
         </div>
-    } @else if(expensesByCategory().length > 0) {
-      <ul class="grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto_auto] content-start gap-x-3 gap-y-1.5 text-sm leading-5">
-        @for (category of visibleCategories(); track category.categoryId){
-          <li class="col-span-full grid grid-cols-subgrid items-center">
-            <span class="h-2.5 w-2.5 rounded-full" [style.background-color]="category.color" aria-hidden="true"></span>
-            <span class="truncate text-text-primary">{{category.name}}</span>
-            <span class="text-right text-text-secondary tabular-nums">{{formatPercentage(category.percentage)}}</span>
-            <span class="pl-3 text-right font-semibold text-text-primary tabular-nums">{{ formatAmount(category.total, currency()) }}</span>
-          </li>
-        }
-      </ul>
-      } @else {
-      <p class="flex flex-1 items-center text-sm text-text-tertiary">Couldn't load the expenses</p>
       }
+      <div class="flex min-w-0 flex-1 flex-col gap-4">
+        <div class="flex h-6 items-center justify-between gap-4">
+          <div class="flex min-w-0 items-center gap-2">
+            <span class="flex shrink-0 text-primary-text" aria-hidden="true">
+              <app-icon-renderer
+                [iconName]="'chart-pie'"
+                [iconColor]="'currentColor'"
+                [size]="20"
+              />
+            </span>
+            <h2 id="category-chart-title" class="truncate text-sm font-semibold text-text-primary">
+              Expenses by category
+            </h2>
+          </div>
+
+          <!-- Currency: a styled radio group, so the arrow keys work (same idea as Expense | Income).
+               h-8 in an h-6 row on purpose: it stays centered and the title keeps the band's height. -->
+          @if (hasBothCurrencies()) {
+            <fieldset
+              class="flex h-8 shrink-0 divide-x divide-border-light overflow-hidden rounded-sm border border-border-medium"
+            >
+              <legend class="sr-only">Currency</legend>
+              @for (option of currencies; track option) {
+                <label class="flex cursor-pointer">
+                  <input
+                    type="radio"
+                    name="category-chart-currency"
+                    class="peer sr-only"
+                    [value]="option"
+                    [checked]="option === currency()"
+                    (change)="currency.set(option)"
+                  />
+                  <span
+                    class="flex items-center px-2.5 text-xs transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-inset peer-focus-visible:ring-primary-text"
+                    [class]="
+                      option === currency()
+                        ? 'bg-primary-selected font-semibold text-primary-text'
+                        : 'text-text-secondary hover:bg-bg-hover'
+                    "
+                    >{{ option }}</span
+                  >
+                </label>
+              }
+            </fieldset>
+          }
+        </div>
+
+        @if (loading()) {
+          <!-- Same shape as the list rows (dot, name, share, amount), so nothing moves when the data arrives. -->
+          <div
+            class="flex flex-1 animate-pulse flex-col gap-1.5 motion-reduce:animate-none"
+            aria-hidden="true"
+          >
+            @for (nameWidth of ['w-24', 'w-32', 'w-20', 'w-28', 'w-24']; track $index) {
+              <div class="flex h-5 items-center gap-3">
+                <div class="h-2.5 w-2.5 shrink-0 rounded-full bg-border-medium"></div>
+                <div class="h-3.5 rounded-sm bg-border-medium" [class]="nameWidth"></div>
+                <div class="ml-auto h-3.5 w-8 rounded-sm bg-border-medium"></div>
+                <div class="ml-3 h-3.5 w-20 rounded-sm bg-border-medium"></div>
+              </div>
+            }
+          </div>
+        } @else if (expensesByCategory().length > 0) {
+          <!-- Subgrid: every row shares the columns, so shares and amounts line up whatever their length. -->
+          <ul
+            class="grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto_auto] content-start gap-x-3 gap-y-1.5 text-sm leading-5"
+          >
+            @for (category of visibleCategories(); track category.categoryId) {
+              <li class="col-span-full grid grid-cols-subgrid items-center">
+                <span
+                  class="h-2.5 w-2.5 rounded-full"
+                  [style.background-color]="category.color"
+                  aria-hidden="true"
+                ></span>
+                <span class="truncate text-text-primary">{{ category.name }}</span>
+                <span class="text-right text-text-secondary tabular-nums">{{
+                  formatPercentage(category.percentage)
+                }}</span>
+                <span class="pl-3 text-right font-semibold text-text-primary tabular-nums">{{
+                  formatAmount(category.total, currency())
+                }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="flex flex-1 items-center text-sm text-text-tertiary">No expenses this month</p>
+        }
+      </div>
     </div>
-  </div>
   }
 </section>
