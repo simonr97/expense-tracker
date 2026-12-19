@@ -401,7 +401,6 @@ Cómo se siente la app al usarla, en base a cinco principios: percepción entre 
   - **Datos:** se calculan en el cliente a partir de los gastos del mes, que ya están cargados para la grilla. No hace falta un endpoint y se actualiza solo al guardar o borrar.
   - **Cierre 2026-12-19:** implementada en `summary/category-chart`. La dona muestra todas las categorías, con el `CategoryBadge` al pasar el mouse; la lista, hasta 6 filas (las 5 mayores y "N more"). Total con centavos en el centro. Control ARS | USD solo si el mes tiene las dos monedas; arranca en la que tiene más gastos. Estados de carga, vacío y error con "Try again". Verificado en el navegador con respuestas simuladas.
   - **Pendiente:**
-    - Tests de `groupByCategory`, `mainCurrency`, `limitCategories` y `formatPercentage`.
     - La dona recibe foco con Tab aunque va con `aria-hidden` (`keyboard.enabled: false` no alcanza). Va con accesibilidad (B.7).
     - Al guardar o borrar un gasto, la moneda elegida a mano puede volver a la inicial (sin probar en la app).
     - Fuera de la dona: si falla la carga de gastos, la grilla dice "No expenses this month" en vez de avisar del error.
