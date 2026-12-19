@@ -1,17 +1,18 @@
-import { Component, computed, inject, linkedSignal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { ExpensesService } from '../../expenses/expenses';
-import { groupByCategory, limitCategories, mainCurrency } from './expenses-by-category';
+import { CategoryTotal, groupByCategory, limitCategories, mainCurrency } from './expenses-by-category';
 import { formatAmount, formatPercentage } from '../../shared/field-formatter';
 import { AgChartOptions, DonutSeriesModule, ModuleRegistry } from 'ag-charts-community';
 import { AgCharts } from 'ag-charts-angular';
 import { CurrencyTotal } from '../summary.model';
 import { IconRenderer } from '../../shared/icon-renderer/icon-renderer';
+import { CategoryBadge } from '../../categories/category-badge/category-badge';
 
 ModuleRegistry.registerModules([DonutSeriesModule]);
 
 @Component({
   selector: 'app-category-chart',
-  imports: [AgCharts, IconRenderer],
+  imports: [AgCharts, IconRenderer, CategoryBadge],
   templateUrl: './category-chart.html',
   styleUrl: './category-chart.css',
 })
@@ -41,16 +42,12 @@ export class CategoryChart {
     const categories = this.expensesByCategory();
     return {
       data: categories,
-      theme: {
-        params: {
-          tooltipBackgroundColor: 'var(--color-bg-surface)',
-          tooltipTextColor: 'var(--color-text-primary)',
-          tooltipBorder: { color: 'var(--color-border-medium)' },
-        },
-      },
       background: { visible: false },
       padding: { top: 0, right: 0, bottom: 0, left: 0 },
       legend: { enabled: false },
+      // The chart's own tooltip can't render Angular components: the template shows a CategoryBadge instead.
+      tooltip: { enabled: false },
+      listeners: { activeChange: ({ datum }) => this.hoveredCategory.set(datum ?? null) },
       series: [
         {
           type: 'donut',
@@ -59,8 +56,6 @@ export class CategoryChart {
           gap: 2,
           strokeWidth: 0,
           fills: categories.map((category) => category.color),
-          // Only the name. Returned as an object, not a string: a string would be inserted as HTML.
-          tooltip: { renderer: ({ datum }) => ({ title: datum.name, data: [] }) },
         },
       ],
     };
@@ -71,6 +66,19 @@ export class CategoryChart {
   );
   // What the list shows: up to 6 rows.
   protected readonly visibleCategories = computed(() => limitCategories(this.expensesByCategory()));
+
+  // Category under the mouse. Cleared when the data changes, so a badge never outlives its segment.
+  protected readonly hoveredCategory = linkedSignal<CategoryTotal[], CategoryTotal | null>({
+    source: this.expensesByCategory,
+    computation: () => null,
+  });
+  // Mouse position inside the donut, in px: the badge follows it.
+  protected readonly pointer = signal({ x: 0, y: 0 });
+
+  protected movePointer(event: MouseEvent) {
+    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    this.pointer.set({ x: event.clientX - box.left, y: event.clientY - box.top });
+  }
 
   reloadExpenses() {
     this.expensesSource.reload();

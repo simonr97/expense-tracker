@@ -34,13 +34,27 @@
   </div>
   }
    @else if(expensesByCategory().length > 0){
-    <div class="relative hidden h-48 w-48 shrink-0 @min-[30rem]:block" aria-hidden="true">
+    <div
+      class="relative hidden h-48 w-48 shrink-0 @min-[30rem]:block"
+      aria-hidden="true"
+      (mousemove)="movePointer($event)"
+    >
 
       <ag-charts class="block h-full w-full" [options]="chartOptions()" />
       <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
         <span class="text-base font-semibold leading-tight whitespace-nowrap text-text-primary tabular-nums">{{ formatAmount(grandTotal(), currency()) }}</span>
         <span class="text-label text-text-secondary">Total</span>
       </div>
+      <!-- Hover: the badge sits above the mouse and follows it. pointer-events-none: it never blocks the segment. -->
+      @if (hoveredCategory(); as category) {
+        <div
+          class="pointer-events-none absolute z-10 flex -translate-x-1/2 -translate-y-[calc(100%+0.75rem)] rounded-lg shadow-md"
+          [style.left.px]="pointer().x"
+          [style.top.px]="pointer().y"
+        >
+          <app-category-badge [category]="category" />
+        </div>
+      }
     </div>
     }
     <!-- ─────────────── Title, currency and list ─────────────── -->

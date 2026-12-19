@@ -9,6 +9,7 @@ export interface CategoryTotal {
   percentage: number;
   name: string;
   color: string;
+  icon: string;
 }
 
 export function groupByCategory(expenses: Expense[], currency: Currency): CategoryTotal[] {
@@ -25,6 +26,7 @@ export function groupByCategory(expenses: Expense[], currency: Currency): Catego
         percentage: 0,
         name: expense.category.name,
         color: expense.category.color,
+        icon: expense.category.icon,
       });
     } else {
       current.total += cents;
@@ -65,6 +67,7 @@ export function limitCategories(expenses: CategoryTotal[]): CategoryTotal[] {
       percentage: rest.reduce((sum, category) => sum + category.percentage, 0),
       name: `${rest.length} more`,
       color: 'var(--color-border-medium)',
+      icon: 'ellipsis',
     },
   ];
 }
