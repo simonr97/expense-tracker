@@ -403,7 +403,6 @@ Cómo se siente la app al usarla, en base a cinco principios: percepción entre 
   - **Pendiente:**
     - La dona recibe foco con Tab aunque va con `aria-hidden` (`keyboard.enabled: false` no alcanza). Va con accesibilidad (B.7).
     - Al guardar o borrar un gasto, la moneda elegida a mano puede volver a la inicial (sin probar en la app).
-    - Fuera de la dona: si falla la carga de gastos, la grilla dice "No expenses this month" en vez de avisar del error.
 
 
 ---

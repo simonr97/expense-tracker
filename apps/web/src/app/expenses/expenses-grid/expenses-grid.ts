@@ -1,13 +1,32 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ExpensesService } from '../expenses';
-import { ClientSideRowModelModule, ColDef, ModuleRegistry, RowSelectionModule, RowSelectionOptions, themeQuartz, SelectionChangedEvent, GetRowIdParams, GridApi, GridReadyEvent, CellStyleModule, LocaleModule } from 'ag-grid-community';
+import {
+  ClientSideRowModelModule,
+  ColDef,
+  ModuleRegistry,
+  RowSelectionModule,
+  RowSelectionOptions,
+  themeQuartz,
+  SelectionChangedEvent,
+  GetRowIdParams,
+  GridApi,
+  GridReadyEvent,
+  CellStyleModule,
+  LocaleModule,
+} from 'ag-grid-community';
 import { AgGridAngular } from 'ag-grid-angular';
 import { CategoryBadgeCellRenderer } from './category-badge-cell-renderer/category-badge-cell-renderer';
 import { Expense } from '../expenses.model';
 import { StatusBadgeCellRenderer } from './status-badge-cell-renderer/status-badge-cell-renderer';
 import { formatAmount, formatDate } from '../../shared/field-formatter';
+import { IconRenderer } from '../../shared/icon-renderer/icon-renderer';
 
-ModuleRegistry.registerModules([ClientSideRowModelModule,RowSelectionModule,CellStyleModule,LocaleModule]);
+ModuleRegistry.registerModules([
+  ClientSideRowModelModule,
+  RowSelectionModule,
+  CellStyleModule,
+  LocaleModule,
+]);
 
 // Row and header heights in rem: the theme below and the grid height (gridHeightRem) both read them.
 const ROW_HEIGHT_REM = 2.75;
@@ -38,7 +57,7 @@ const gastoProGridTheme = themeQuartz.withParams({
 
 @Component({
   selector: 'app-expenses-grid',
-  imports: [AgGridAngular],
+  imports: [AgGridAngular, IconRenderer],
   templateUrl: './expenses-grid.html',
   styleUrl: './expenses-grid.css',
 })
@@ -64,30 +83,30 @@ export class ExpensesGrid {
   // Same wording as the month band, instead of AG Grid's "No Rows To Show".
   protected readonly localeText = { noRowsToShow: 'No expenses this month' };
 
-  rowId = (params: GetRowIdParams<Expense>) => params.data.id
+  rowId = (params: GetRowIdParams<Expense>) => params.data.id;
 
   columnDefs: ColDef<Expense>[] = [
-    {field: 'description'},
+    { field: 'description' },
     {
       field: 'amount',
       // Wide enough for "US$ 1.234.567,89": AG Grid cuts what doesn't fit with "…", and a cut amount is false data.
       minWidth: 160,
-      valueGetter: (p)=>p.data? Number(p.data.amount): null,
-      valueFormatter: (p)=>p.data? formatAmount(p.data.amount,p.data.currency) : '',
+      valueGetter: (p) => (p.data ? Number(p.data.amount) : null),
+      valueFormatter: (p) => (p.data ? formatAmount(p.data.amount, p.data.currency) : ''),
     },
     {
       field: 'date',
-      valueFormatter: (p)=>p.value? formatDate(p.value) : '',
+      valueFormatter: (p) => (p.value ? formatDate(p.value) : ''),
     },
-    {field: 'notes'},
+    { field: 'notes' },
     {
       field: 'status',
       cellRenderer: StatusBadgeCellRenderer,
     },
-    {field: 'account.name', headerName: 'Account'},
+    { field: 'account.name', headerName: 'Account' },
     {
       field: 'category',
-      valueFormatter: (p)=>p.value?.name ?? '',
+      valueFormatter: (p) => p.value?.name ?? '',
       headerName: 'Category',
       cellRenderer: CategoryBadgeCellRenderer,
     },
@@ -105,10 +124,10 @@ export class ExpensesGrid {
   defaultColDef: ColDef = { flex: 1, minWidth: 120 };
 
   rowSelection: RowSelectionOptions = {
-    mode: "singleRow",
+    mode: 'singleRow',
     // No checkbox column: it suggested multi-select and bulk actions that don't exist. Click or keyboard on the row.
     checkboxes: false,
-    enableClickSelection: true
+    enableClickSelection: true,
   };
 
   onSelectionChanged(event: SelectionChangedEvent) {
@@ -116,11 +135,11 @@ export class ExpensesGrid {
     this.expensesService.modifySelectedRowId(selectedRow?.id);
   }
 
-  constructor(){
-    effect(()=>{
+  constructor() {
+    effect(() => {
       const api = this.gridApi();
       const id = this.expensesService.selectedId();
-      if(api && !id) api.deselectAll();
-    })
+      if (api && !id) api.deselectAll();
+    });
   }
 }

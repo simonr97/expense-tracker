@@ -2,18 +2,27 @@
      at least 4, so a short month doesn't stretch the card into an empty white slab. Capped by what is left of the
      content column: host, card and grid all have min-h-0, so they shrink to it and AG Grid scrolls inside. -->
 <section class="flex min-h-0 flex-col rounded-lg border border-border-light bg-bg-surface p-5 shadow-xs">
-  <ag-grid-angular
-    class="min-h-0 w-full"
-    [style.height.rem]="gridHeightRem()"
-    [theme]="gridTheme"
-    [columnDefs]="columnDefs"
-    [defaultColDef]="defaultColDef"
-    (gridReady)="onGridReady($event)"
-    [rowData]="expensesOfMonth()"
-    [rowSelection]="rowSelection"
-    [getRowId]="rowId"
-    (selectionChanged)="onSelectionChanged($event)"
-    [loading]="expensesByYearMonth.isLoading()"
-    [localeText]="localeText"
-  />
+  @if(expensesByYearMonth.error()){
+    <div class="flex min-w-0 items-center gap-3">
+      <span class="flex shrink-0 text-danger" aria-hidden="true">
+        <app-icon-renderer [iconName]="'circle-alert'" [iconColor]="'currentColor'" [size]="20" />
+      </span>
+      <p class="text-sm font-medium text-text-primary">Couldn't load the expenses.</p>
+    </div>
+  } @else{
+    <ag-grid-angular
+      class="min-h-0 w-full"
+      [style.height.rem]="gridHeightRem()"
+      [theme]="gridTheme"
+      [columnDefs]="columnDefs"
+      [defaultColDef]="defaultColDef"
+      (gridReady)="onGridReady($event)"
+      [rowData]="expensesOfMonth()"
+      [rowSelection]="rowSelection"
+      [getRowId]="rowId"
+      (selectionChanged)="onSelectionChanged($event)"
+      [loading]="expensesByYearMonth.isLoading()"
+      [localeText]="localeText"
+    />
+  }
 </section>
