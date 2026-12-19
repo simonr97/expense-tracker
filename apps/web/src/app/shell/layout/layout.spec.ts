@@ -2,6 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { AgCharts } from 'ag-charts-angular';
+import { CategoryChart } from '../../summary/category-chart/category-chart';
 
 import { Layout } from './layout';
 
@@ -10,6 +13,10 @@ describe('Layout', () => {
   let fixture: ComponentFixture<Layout>;
 
   beforeEach(async () => {
+    TestBed.overrideComponent(CategoryChart, {
+      remove: { imports: [AgCharts] },
+      add: { schemas: [CUSTOM_ELEMENTS_SCHEMA] },
+    });
     await TestBed.configureTestingModule({
       imports: [Layout],
       // The shell renders the grid, topbar and panels, whose services load data over HTTP:

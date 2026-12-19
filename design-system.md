@@ -387,12 +387,13 @@ Show all (12)   ⌄
 
 ## Shell
 
-**Layout** (`app.html`) *(actualizado 2026-11-09, ver "Layout de tres columnas")*: grid `h-dvh min-h-180 overflow-hidden p-4` sobre el canvas, con columnas sidebar | contenido | Expense Detail y filas topbar | contenido.
+**Layout** (`app.html`) *(actualizado 2026-11-09, ver "Layout de tres columnas")*: grid `h-dvh min-h-216 overflow-hidden p-4` sobre el canvas, con columnas sidebar | contenido | Expense Detail y filas topbar | contenido.
 - Columnas `auto minmax(0,1fr) 0rem`; la tercera pasa a `25rem` cuando el host `<app-expense-detail-panel>` tiene contenido (`has-[>app-expense-detail-panel:not(:empty)]`), sin un signal en `App`. Transición de `grid-template-columns` de 250 ms, desactivada con `motion-reduce`.
 - Sin separación entre columnas (una columna de 0 igual sumaría el espacio): la sidebar lleva `mr-4` y el panel `pl-4`. Entre filas, `gap-y-4`.
 - La sidebar ocupa las dos filas; la topbar abarca contenido y panel; el panel arranca debajo de la topbar, con ancho fijo `w-100` para no comprimirse durante la animación.
 - `<main class="flex min-h-0 min-w-0 flex-col gap-4">` contiene la banda del mes y la grilla.
-- Provisorios: `min-h-180` (720px) y el ancho del panel (25rem con el `pl-4`).
+- Alto mínimo `min-h-216` (54rem) *(2026-12-18; antes `min-h-180`)*: con la fila de gráficos, por debajo de eso la grilla se quedaba sin filas. Alcanza para casi 4 filas y en 1366×768 no hace falta scroll de página.
+- Provisorio: el ancho del panel (25rem con el `pl-4`).
 
 **Sidebar**: card flotante de barra, `h-full w-64 rounded-lg border border-border-light bg-bg-surface p-4 shadow-xs`. El host (`<app-sidebar>`) lleva `min-h-0` y toma el alto de la fila del grid; ya no es `sticky`, porque la página no scrollea. Pendiente: sidebar colapsable (B.2.3).
 - Logo: cuadrado `h-10 w-10 rounded-md bg-primary text-white shadow-sm` con ícono de 20px; nombre `text-base font-semibold`, subtítulo `text-xs text-text-tertiary`; separado del menú con `border-b border-border-medium` (más oscuro que los divisores normales para marcar el encabezado de la app).
@@ -475,7 +476,7 @@ Pantalla de ingreso en `/login`, fuera del shell. **Una sola columna centrada** 
 - **Menos de 1024 o vertical:** tablet y mobile, Epic G (drawer o tab bar, lista de cards en lugar de grilla). Pendiente de diseño.
 - **Más de ≈2560 (con raíz de 18px):** la letra queda en 18px y el layout sigue ocupando el ancho completo.
 
-**Alto:** vale la regla de "sin scroll de página" a partir de 1080 de alto; como la raíz baja con el alto, en 768 todo se achica en proporción (14/16) y la regla se sostiene mejor. Debajo de `min-h-180` (45rem) la página scrollea en vez de aplastar el contenido.
+**Alto:** vale la regla de "sin scroll de página" a partir de 1080 de alto; como la raíz baja con el alto, en 768 todo se achica en proporción (14/16) y la regla se sostiene mejor. Debajo de `min-h-216` (54rem) la página scrollea en vez de aplastar el contenido.
 
 **Pruebas de referencia:** 1280×720, 1366×768, 1440×900, 1536×864, 1920×1080, 1920×1200, 2560×1440 y 3440×1440 (ultrapanorámico), más zoom del navegador al 150 % y 200 %.
 
@@ -586,9 +587,45 @@ acciones:   Cancel (secundario) a la izquierda, Create (primario) a la derecha, 
 - Las validaciones y sus mensajes salen del código (por ejemplo `min 0.01`), no de los mockups.
 
 ## Charts
-*(2026-12-13)* Librería: **AG Charts Community**. Un gráfico nunca mezcla monedas: control segmentado chico ARS | USD en la cabecera del gráfico, por defecto la moneda con más movimientos del período.
-- **Donut**: un color por categoría. Centro: monto total, 22-24px, font-weight 700, label "Total" debajo.
-- **Bar**: barra inactiva `#CFE3FF`, barra activa `primary` (`#0064C8`), grid lines `#E5EAF1`, tooltip blanco con `shadow-sm`.
+*(2026-12-13)* Librería: **AG Charts Community**. Un gráfico nunca mezcla monedas: control segmentado chico ARS | USD en la cabecera del gráfico, por defecto la moneda con más movimientos del período. El control aparece solo si el mes tiene gastos en las dos. Los dos gráficos comparten la moneda elegida: cambiarla en uno cambia el otro.
+
+**Ubicación** *(2026-12-18)*: fila entre la banda del mes y la grilla, con dos cards iguales: barras a la izquierda y dona a la derecha. Mientras haya un solo gráfico, ocupa la fila entera. Alto de la card: 16rem. Medido en un prototipo: la grilla queda con 9 filas a la vista en 1920×1080 y casi 4 en 1366×768.
+
+**Colores en los dos temas** *(2026-12-18)*: AG Charts acepta variables CSS desde la versión 14, así que los gráficos leen los tokens con `var(--color-…)`, como la grilla, y cambian solos con el tema.
+
+### Dona: gastos por categoría *(diseño 2026-12-18, implementado 2026-12-19 en `summary/category-chart`)*
+```
+                  Expenses by category   [ ARS | USD ]
+     _____        ● Food             46%   $ 48.000,00
+   /       \      ● Transport        21%   $ 22.300,00
+  $ 104.300,00    ● Home             14%   $ 15.000,00
+   \ _____ /      ● Health            9%    $ 9.000,00
+                  ● Pets              6%    $ 6.000,00
+                  ● 3 more            4%    $ 4.000,00
+```
+- **Misma familia que la banda del mes:** card `@container h-64 rounded-lg border border-border-light bg-bg-surface p-8 shadow-xs` (`p-8` = el `p-4` de la banda más el `p-4` de sus celdas, así los títulos arrancan igual); encabezado `h-6` con ícono de 20px (`chart-pie`, `text-primary-text`) y título `text-sm font-semibold`; mismos textos de vacío y error y mismas barras de carga. Las barras por día usan lo mismo, con `chart-column`.
+- **Disposición:** la dona a la izquierda, usando todo el alto interno de la card (`h-48 w-48`, 12rem, agujero al 75%); a la derecha, título, selector de moneda y lista. Con el título arriba de todo, la dona quedaba más chica y el total no entraba en el centro.
+- **Card angosta** (menos de 30rem, por ejemplo con el detalle abierto en 1366×768): se oculta la dona y queda la lista, que tiene toda la información.
+- **Relleno liso**, sin degradado ni textura.
+- **Período:** el mes de la página. Sin selector propio: dos meses distintos en la misma pantalla se prestan a confusión.
+- **La lista es la que se lee; la dona da la proporción.** La lista va siempre a la vista, ordenada de mayor a menor, con nombre, porcentaje y monto. No alcanza con los colores: en la paleta hay pares casi iguales (emerald y teal; violet y fuchsia para quien no distingue bien el rojo), y dos categorías pueden tener el mismo color.
+- **La dona muestra todas las categorías; la lista, hasta 6 filas** *(2026-12-19, pedido del usuario)*. Con 6 categorías o menos, la lista las muestra todas. Con más: las 5 de mayor gasto y una última fila, con el punto en `border-medium`, que dice solo cuántas quedan ("7 more"), sin nombres para no llenarla de texto. Esa fila suma sus montos y porcentajes.
+- **Al pasar el mouse por un segmento:** un cartel con el nombre de la categoría y nada más (sin monto). Colores del tema: fondo `bg-surface`, texto `text-primary`, borde `border-medium`.
+- **Color:** el de la categoría, tal cual, en los dos temas. Entre segmentos, separación de 2px en `bg-surface`. Cuatro colores en claro (emerald, amber, teal, lime) y uno en oscuro (brown) no llegan a 3:1 contra la card: lo compensa la lista.
+- **Centro:** total del mes **con centavos**, `text-base font-semibold tabular-nums`, con "Total" debajo en `text-label text-text-secondary`. *(2026-12-18, pedido del usuario: en una app de finanzas cada centavo cuenta; antes iba sin centavos, en `text-lg` y con el agujero al 62%.)* El agujero al 75% mide 9rem y entra hasta `$ 999.999.999,99` o `US$ 1.234.567,89` sin agrandar la card. Es HTML encima del gráfico, no texto del canvas: así usa los tokens y escala con la página.
+- **Porcentajes:** enteros; menos de 1 se muestra "<1%".
+- **Todos los gastos del mes cuentan**, también los Pending, igual que en Total expenses: los dos totales tienen que coincidir.
+- **Accesibilidad:** la lista es una lista real (`<ul>`). El gráfico repite lo mismo, así que va con `aria-hidden` y fuera del recorrido con teclado.
+- **Estados:** carga, un anillo y barras grises; vacío, "No expenses this month"; error, un aviso con "Try again".
+
+### Barras: gastos por día *(diseño 2026-12-18 a partir de una referencia del usuario; sin implementar)*
+- **Una barra por día** del mes de la página. Los días sin gastos quedan vacíos.
+- **Un solo tono para todas las barras** y uno más fuerte para **el día de mayor gasto**, que lleva su monto arriba. El tono no significa nada más: los demás montos se ven al pasar el mouse.
+- **Colores:** en claro, barras `color-mix(primary 70%, bg-surface)` (3,27:1) y destacada `primary`. En oscuro, barras `color-mix(primary-text 60%, bg-surface)` (3,16:1) y destacada `primary-text`. Reemplaza `#CFE3FF`, que daba 1,31:1 y no llegaba al 3:1 que pide este documento para gráficos.
+- **Ejes:** etiquetas en los días 1, 5, 10, 15, 20, 25 y 30; montos abreviados (`$ 400k`, `$ 1,2M`) con no más de 4 líneas de guía, lisas y en `border-light`. Sin líneas verticales.
+- **Accesibilidad:** `role="img"` con un resumen ("Highest day: Nov 10, $ 45.000,00"). El detalle por día está en la grilla.
+
+### Líneas
 - **Line**: línea `primary` (`#0064C8`), área bajo la curva `linear-gradient(to bottom, rgba(0,100,200,0.22), rgba(0,100,200,0.02))`, puntos `primary` con borde blanco 3px.
 
 ## Tabla / AG Grid desktop

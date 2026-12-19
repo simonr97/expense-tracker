@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-import { Layout } from './shell/layout/layout';
 import { guestGuard } from './auth/guest-guard';
 import { authGuard } from './auth/auth-guard';
 
@@ -11,5 +10,9 @@ export const routes: Routes = [
     canActivate: [guestGuard],
   },
   // The app (shell with sidebar, topbar, grid and panels): requires a session.
-  { path: '', component: Layout, canActivate: [authGuard] },
+  {
+    path: '',
+    loadComponent: () => import('./shell/layout/layout').then((m) => m.Layout),
+    canActivate: [authGuard],
+  },
 ];

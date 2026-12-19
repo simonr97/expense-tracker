@@ -389,11 +389,16 @@ Cómo se siente la app al usarla, en base a cinco principios: percepción entre 
 
 ### Feature D.2 — Gráfico "Gastos en el tiempo"
 - ⬜ **US D.2.1**: Como usuario, quiero un gráfico de barras de gastos mensuales con un selector de rango (últimos 3/6/10 meses).
-  - AC: Cambiar el selector recalcula y re-renderiza el gráfico. Librería de charting — decisión pendiente al llegar a esta fase.
+  - ~~AC: Cambiar el selector recalcula y re-renderiza el gráfico. Librería de charting — decisión pendiente al llegar a esta fase.~~
+  - **Reformulada 2026-12-18 (referencia del usuario):** el gráfico muestra los **gastos por día** del mes de la página. Diseño en design-system.md, "Charts". Se calcula con los gastos ya cargados.
+  - **Para después:** un selector Day | Month, donde Month muestre los últimos 6 meses (necesita un endpoint).
 
 ### Feature D.3 — Gráfico "Gastos por categoría"
 - ⬜ **US D.3.1**: Como usuario, quiero un gráfico de dona con el desglose por categoría y un selector de período (este mes/mes anterior/histórico).
-  - AC: Leyenda con color, nombre y porcentaje por categoría. Selector independiente del de D.2 (a confirmar si comparten estado).
+  - AC: Leyenda con color, nombre y porcentaje por categoría. ~~Selector independiente del de D.2 (a confirmar si comparten estado).~~
+  - **Decisión 2026-12-18:** se hace antes que las barras (D.2). Sin selector de período: sigue al mes de la página. Va en una fila entre la banda del mes y la grilla. Diseño en design-system.md, "Charts".
+  - **Para después:** agrupar por otra cosa (comercio, cuenta, método de pago), como el selector "Categories" de la referencia. Esas entidades no tienen color propio.
+  - **Datos:** se calculan en el cliente a partir de los gastos del mes, que ya están cargados para la grilla. No hace falta un endpoint y se actualiza solo al guardar o borrar.
 
 
 ---

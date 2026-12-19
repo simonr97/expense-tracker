@@ -5,10 +5,11 @@ import { Sidebar } from '../sidebar/sidebar';
 import { Topbar } from '../topbar/topbar';
 import { ExpenseDetailPanel } from '../../expenses/expense-detail-panel/expense-detail-panel';
 import { SummaryCards } from '../../summary/summary-cards/summary-cards';
+import { CategoryChart } from '../../summary/category-chart/category-chart';
 
 @Component({
   selector: 'app-layout',
-  imports: [RouterOutlet, SummaryCards, ExpensesGrid, Sidebar, Topbar, ExpenseDetailPanel],
+  imports: [RouterOutlet, SummaryCards, CategoryChart, ExpensesGrid, Sidebar, Topbar, ExpenseDetailPanel],
   templateUrl: './layout.html',
   styleUrl: './layout.css',
 })
