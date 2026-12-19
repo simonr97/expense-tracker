@@ -394,11 +394,17 @@ Cómo se siente la app al usarla, en base a cinco principios: percepción entre 
   - **Para después:** un selector Day | Month, donde Month muestre los últimos 6 meses (necesita un endpoint).
 
 ### Feature D.3 — Gráfico "Gastos por categoría"
-- ⬜ **US D.3.1**: Como usuario, quiero un gráfico de dona con el desglose por categoría y un selector de período (este mes/mes anterior/histórico).
+- ✅ **US D.3.1**: Como usuario, quiero un gráfico de dona con el desglose por categoría y un selector de período (este mes/mes anterior/histórico).
   - AC: Leyenda con color, nombre y porcentaje por categoría. ~~Selector independiente del de D.2 (a confirmar si comparten estado).~~
   - **Decisión 2026-12-18:** se hace antes que las barras (D.2). Sin selector de período: sigue al mes de la página. Va en una fila entre la banda del mes y la grilla. Diseño en design-system.md, "Charts".
   - **Para después:** agrupar por otra cosa (comercio, cuenta, método de pago), como el selector "Categories" de la referencia. Esas entidades no tienen color propio.
   - **Datos:** se calculan en el cliente a partir de los gastos del mes, que ya están cargados para la grilla. No hace falta un endpoint y se actualiza solo al guardar o borrar.
+  - **Cierre 2026-12-19:** implementada en `summary/category-chart`. La dona muestra todas las categorías, con el `CategoryBadge` al pasar el mouse; la lista, hasta 6 filas (las 5 mayores y "N more"). Total con centavos en el centro. Control ARS | USD solo si el mes tiene las dos monedas; arranca en la que tiene más gastos. Estados de carga, vacío y error con "Try again". Verificado en el navegador con respuestas simuladas.
+  - **Pendiente:**
+    - Tests de `groupByCategory`, `mainCurrency`, `limitCategories` y `formatPercentage`.
+    - La dona recibe foco con Tab aunque va con `aria-hidden` (`keyboard.enabled: false` no alcanza). Va con accesibilidad (B.7).
+    - Al guardar o borrar un gasto, la moneda elegida a mano puede volver a la inicial (sin probar en la app).
+    - Fuera de la dona: si falla la carga de gastos, la grilla dice "No expenses this month" en vez de avisar del error.
 
 
 ---

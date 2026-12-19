@@ -40,7 +40,7 @@
       (mousemove)="movePointer($event)"
     >
 
-      <ag-charts class="block h-full w-full" [options]="chartOptions()" />
+      <ag-charts class="absolute -inset-1 block" [options]="chartOptions()" />
       <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
         <span class="text-base font-semibold leading-tight whitespace-nowrap text-text-primary tabular-nums">{{ formatAmount(grandTotal(), currency()) }}</span>
         <span class="text-label text-text-secondary">Total</span>

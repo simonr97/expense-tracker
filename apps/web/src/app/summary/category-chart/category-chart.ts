@@ -43,7 +43,9 @@ export class CategoryChart {
     return {
       data: categories,
       background: { visible: false },
-      padding: { top: 0, right: 0, bottom: 0, left: 0 },
+      // Room for the highlight border, drawn outside the ring: with 0 the canvas edge cuts it flat. The template
+      // makes the chart that much bigger (-inset-1), so the ring keeps its size.
+      padding: { top: 4, right: 4, bottom: 4, left: 4 },
       legend: { enabled: false },
       // The chart's own tooltip can't render Angular components: the template shows a CategoryBadge instead.
       tooltip: { enabled: false },
