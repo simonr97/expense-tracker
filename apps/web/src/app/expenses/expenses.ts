@@ -1,4 +1,4 @@
-import { SelectedYearMonth } from '../shared/selected-year-month/selected-year-month';
+import { SelectedYearMonthService } from '../shared/selected-year-month/selected-year-month';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { computed, inject, linkedSignal, Service } from '@angular/core';
 import { environment } from '../../environments/environment';
@@ -11,7 +11,7 @@ export class ExpensesService {
 
   private readonly authService = inject(AuthService);
 
-  private readonly selectedYearMonthService = inject(SelectedYearMonth);
+  private readonly selectedYearMonthService = inject(SelectedYearMonthService);
 
   // Selected grid row. Set by hand when a row is clicked; cleared when the signed-in user changes,
   // so a new account never starts with the previous account's selection.

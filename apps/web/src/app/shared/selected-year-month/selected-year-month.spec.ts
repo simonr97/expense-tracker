@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { SelectedYearMonth } from './selected-year-month';
+import { SelectedYearMonthService } from './selected-year-month';
 
-describe('SelectedYearMonth', () => {
-  let service: SelectedYearMonth;
+describe('SelectedYearMonthService', () => {
+  let service: SelectedYearMonthService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(SelectedYearMonth);
+    service = TestBed.inject(SelectedYearMonthService);
   });
 
   it('should be created', () => {

@@ -10,7 +10,7 @@ const STORAGE_KEY = 'theme';
 // Components don't ask for the theme: their colors come from the tokens. The exception are the charts (AG Charts
 // draws on canvas): they read the tokens with getComputedStyle when theme() changes.
 @Service()
-export class Theme {
+export class ThemeService {
   private readonly document = inject(DOCUMENT);
 
   private readonly currentTheme = signal<ThemeName>(

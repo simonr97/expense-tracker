@@ -2,12 +2,12 @@ import { httpResource } from '@angular/common/http';
 import { computed, inject, Service } from '@angular/core';
 import { CardSummary } from './summary.model';
 import { environment } from '../../environments/environment';
-import { SelectedYearMonth } from '../shared/selected-year-month/selected-year-month';
+import { SelectedYearMonthService } from '../shared/selected-year-month/selected-year-month';
 import { AuthService } from '../auth/auth';
 
 @Service()
 export class SummaryService {
-  private readonly selectedYearMonthService = inject(SelectedYearMonth);
+  private readonly selectedYearMonthService = inject(SelectedYearMonthService);
   private readonly authService = inject(AuthService);
 
   readonly summary = computed(() => {

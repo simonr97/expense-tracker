@@ -3,7 +3,7 @@ import { SummaryService } from '../summary';
 import { CurrencyTotal, CurrentPreviousTotal } from '../summary.model';
 import { formatAmount } from '../../shared/field-formatter';
 import { IconRenderer } from '../../shared/icon-renderer/icon-renderer';
-import { SelectedYearMonth } from '../../shared/selected-year-month/selected-year-month';
+import { SelectedYearMonthService } from '../../shared/selected-year-month/selected-year-month';
 import { CategoryBadge } from '../../categories/category-badge/category-badge';
 
 type Currency = CurrencyTotal['currency'];
@@ -153,7 +153,7 @@ function toNetLines(incomes: CurrentPreviousTotal, expenses: CurrentPreviousTota
 })
 export class SummaryCards {
   private readonly summaryService = inject(SummaryService);
-  private readonly selectedYearMonthService = inject(SelectedYearMonth);
+  private readonly selectedYearMonthService = inject(SelectedYearMonthService);
 
   protected readonly trendIcons = trendIcons;
   protected readonly toneColors = toneColors;
