@@ -156,7 +156,72 @@ Regla común para todo elemento interactivo (navegación, opciones de lista, bot
 
 **Contraste AA en todo el diseño** *(decidido 2026-12-17)*: texto ≥ 4,5:1 contra su fondo (3:1 solo desde 24px, o 18,66px en negrita); indicadores de foco, bordes de controles que marcan estado y gráficos que informan ≥ 3:1. Exentos: deshabilitados y decoración con `aria-hidden` (íconos junto a un título, flechas cuyo texto ya dice lo mismo). Combinación nueva → se calcula antes de usarla y se anota el valor junto al token.
 
-Accesibilidad: botones sin texto llevan `aria-label`; el item de navegación activo lleva `aria-current="page"`; listas de opciones usan `role="listbox"` / `role="option"` + `aria-selected`.
+Nombres, roles, manejo del foco y anuncios: ver "Accesibilidad".
+
+## Accesibilidad *(reglas definidas 2026-12-18; la app todavía no las cumple todas: pendientes en el roadmap, Feature B.7)*
+GastoPro se tiene que poder usar completa **sin mouse** y **sin ver la pantalla**. Objetivo: WCAG 2.2 AA. El contraste y el estilo del foco están en "Estados de interacción"; acá va el comportamiento.
+
+**Sin mouse**
+1. **Todo lo que se hace con click se hace también con teclado.** Las acciones son `<button>` o `<a>`, no un `<div>` con `(click)`.
+2. **El foco siempre se ve y sigue el orden visual.** Nada de `tabindex` mayor que 0.
+3. **Al abrir algo (diálogo, panel, menú, lista), el foco entra; al cerrarlo, vuelve a lo que lo abrió.** Si ese elemento ya no existe (por ejemplo, la fila borrada), va al contenedor más cercano. Nunca se pierde.
+   - Excepción: en un combobox el foco se queda en el disparador y la opción activa se indica con `aria-activedescendant`.
+4. **Escape cierra lo último que se abrió**, y solo eso: una lista dentro de un diálogo no cierra el diálogo.
+5. **Listas y menús se recorren con flechas**, con Home/End para los extremos. La opción activa siempre queda a la vista (`scrollIntoView` con `block: 'nearest'`).
+6. **El primer Tab ofrece "Skip to content"**, visible solo con foco, que lleva al `<main>`.
+
+**Sin ver la pantalla**
+7. **Todo tiene nombre.**
+   - Cada ruta, su propio título de página.
+   - Las zonas de la página, `aria-label` o `aria-labelledby`.
+   - Los botones sin texto, `aria-label`. El item de navegación activo, `aria-current="page"`.
+   - Las opciones de color, el nombre del color y no el hex.
+8. **Nada se comunica solo con color, ícono o posición.** Los íconos decorativos van con `aria-hidden="true"` y el dato va también en texto (`sr-only` si no se ve).
+9. **Todo cambio se anuncia:** guardado, borrado, error, carga y cambio de mes. Lo informativo con `aria-live="polite"`; los errores con `role="alert"`. No se anuncia lo que cambia con cada tecla (la vista previa).
+10. **Cada error de formulario está unido a su campo** con `aria-invalid` y `aria-describedby`. Si el envío falla por validación, el foco va al primer campo con error.
+
+**Patrones**
+- **Listbox / combobox:** `role="listbox"`, `role="option"` + `aria-selected`. El `(click)` de cada opción es solo para el mouse: el teclado se maneja en el elemento que tiene el foco.
+- **Menú:** `role="menu"` + `menuitem` / `menuitemcheckbox`, con flechas.
+- **Diálogo:** CDK Dialog con `ariaLabelledBy`; las confirmaciones, `role="alertdialog"` y foco inicial en Cancel.
+
+**Cómo se revisa:** recorrer la pantalla solo con teclado y después con un lector de pantalla (NVDA en Windows). El linter mira cada elemento por separado: no detecta foco perdido ni cambios sin anunciar.
+
+## Feedback y tiempos *(propuesta 2026-12-18; a futuro, nada implementado: pendientes en el roadmap, Feature B.8)*
+Cómo se tiene que **sentir** la app al usarla. GastoPro es de uso diario: cada respuesta tiene que seguir siendo cómoda la vez número cien.
+
+**1. Percepción entre sentidos (cross-modal): lo que se toca, responde**
+- **Estado "presionado"** en todo botón: se achica a 97-98% y se oscurece un paso, en unos 100 ms; al soltar vuelve. Un control deshabilitado no responde.
+- **Tres respuestas en toda la app**, siempre con el mismo significado: **toque** (apretar), **éxito** (guardado) y **advertencia** (borrar, error).
+- Cada una puede sumar sonido y vibración **solo en la app mobile** (roadmap L.1.1), con el sonido apagado por defecto. En la web, solo la parte visual.
+
+**2. Habituación: lo que se repite igual se deja de ver**
+- Confirmación solo para lo que no se puede deshacer (borrar). Lo demás se hace y se avisa después.
+- El énfasis fuerte (rojo, modal, animación) se reserva para lo poco frecuente.
+
+**3. Progresión predecible: se sabe qué viene y la app se adelanta**
+- Después de cada acción se ve dónde quedó el resultado (por ejemplo, la fila nueva se resalta un momento).
+- Al cargar no salta nada: el contenido que viene ocupa su lugar desde el principio.
+- Los formularios proponen el valor más probable, siempre visible y editable.
+
+**4. Tiempo ocupado: nunca una pantalla vacía**
+
+| Espera | Qué se muestra |
+|---|---|
+| Menos de 0,4 s | Nada, para que no parpadee |
+| Desde 0,4 s | Qué se está cargando: "Loading November…" |
+| Desde 3 s | "Still working on it…" |
+| Desde 8 s | "This is taking longer than usual", con "Try again" |
+
+- El mensaje cambia según el tiempo que pasó, no al azar: las frases rotativas cansan. Siempre dice la verdad y nunca se demora una respuesta para mostrarlo.
+- "Try again" solo al leer datos. Al guardar no se ofrece mientras el pedido sigue en curso: podría duplicar el gasto.
+
+**5. Ley de Hick: menos opciones a la vez**
+- Una sola acción principal por pantalla o diálogo.
+- Lo secundario (crear una cuenta o una categoría) no compite con los campos. **Por decidir:** llevar "+ Create X" al final de la lista. Esa ubicación se descartó el 2026-11-01, cuando abría un submenú lateral; ahora abriría el mismo formulario en la columna derecha. Mientras no se decida, vale el pill junto al label (ver "Botones").
+- En listas largas, primero lo más usado.
+
+**Movimiento:** 100-150 ms para respuestas y 150-300 ms para cambios de estado; la salida, más rápida que la entrada; sin rebotes. Con `prefers-reduced-motion` se saca el cambio de tamaño y queda el de color. Los anuncios para lectores de pantalla siguen la regla 9 de "Accesibilidad".
 
 ## Botones
 - **Primario** (Add Expense, Create Expense, Create Category): `h-11 rounded-md bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover`, sin sombra (2026-12-17: se quitó `shadow-[0_6px_16px_rgba(10,132,255,0.22)]`, ver "Sombras"). Deshabilitado (ej. mientras guarda): `disabled:cursor-default disabled:opacity-60 disabled:hover:bg-primary`, y el texto cambia a la acción en curso ("Saving..."). Con ícono (ej. Add Expense): `flex items-center gap-2`, ícono de 20px con `currentColor` a la izquierda del texto; foco `focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/12`.
@@ -216,6 +281,9 @@ Tema **sutil con superficies violeta/púrpura**, no un cambio de blanco a negro.
 
 **Cómo se aplica:** `data-theme="dark"` o `"light"` en `<html>`. Los valores oscuros redefinen las variables en un bloque `[data-theme="dark"]` de `styles.css` (fuera del `@theme`, después de él), con `color-scheme: dark` para los controles nativos. Para clases puntuales existe la variante `dark:` (`@custom-variant dark`). Tema inicial: el guardado en `localStorage` (`theme`) o, si no hay, el del sistema (`prefers-color-scheme`); un script en `index.html` pone el atributo antes de que arranque Angular, así no parpadea el claro. **Estado en Angular:** el servicio `Theme` (`shared/theme/theme.ts`) expone `theme()` (`'light' | 'dark'`, solo lectura), `isDark()` y `toggle()`; arranca leyendo el atributo que puso el script y es el único que lo cambia (con `localStorage` en try/catch). Los componentes no preguntan por el tema: los colores salen de los tokens. La excepción son los gráficos (AG Charts dibuja en canvas y necesita valores en JS): leen los tokens con `getComputedStyle` cuando cambia `theme()`.
 
+### Cambio de tema
+*(2026-12-19, pedido del usuario)* Fundido de **200 ms** de toda la página, con `document.startViewTransition` en `ThemeService`: incluye los gráficos, que una transición de CSS no alcanza porque se dibujan en canvas. Solo cambian los colores, así que se mantiene con `prefers-reduced-motion` (ver "Movimiento"). Si el navegador no tiene esa función, cambia de golpe.
+
 ### Tokens
 | Token | Claro | Oscuro | Contraste (oscuro) |
 |---|---|---|---|
@@ -248,6 +316,8 @@ Tema **sutil con superficies violeta/púrpura**, no un cambio de blanco a negro.
 | `danger-border` | `#FECACA` | `#7F2A35` | |
 | `warning` | `#F59E0B` | `#FBBF24` | 10,05:1 |
 | `warning-soft` | `#FEF3C7` | `#3A2E12` | text-primary encima 11,85:1 |
+| `chart-bar` (barras de los gráficos) | `primary` 70% + `bg-surface` | `primary-text` 60% + `bg-surface` | surface 3,16:1 |
+| `chart-bar-strong` (la barra más alta) | `primary` | `primary-text` | surface 6,39:1 |
 
 `--color-cat-*` no tienen versión oscura todavía: ningún template los usa (los colores de categoría salen de la base). Quedan reservados para los gráficos de categorías (ver "Categorías — paleta fija"); su versión oscura se define al construirlos.
 
@@ -270,7 +340,7 @@ Peor caso de la paleta: marrón `#92400E`, 5,08:1; el resto entre 5,85 y 7,47:1;
 ### Fuera del `@theme`
 - **AG Grid:** el tema lee los tokens como `var(--color-…)` (AG Grid pasa el texto tal cual al CSS), así la grilla cambia sola: backgroundColor `bg-surface`, chromeBackgroundColor `bg-surface-soft`, borderColor `border-light`, rowHoverColor `bg-hover`, selectedRowBackgroundColor `primary-selected`, foregroundColor `text-primary`. En oscuro quedan `#1E1B2E`, `#252238`, `#2E2B45`, `#2A2742`, `#1B3359` y `#F2F1F8`.
 - **Banda del mes:** sin fondos internos; íconos de income `success`, de expenses `danger` y de Net `primary-text`. Sin tiles.
-- **Gráficos (AG Charts):** barra inactiva `#2D4573` (1,77:1 contra surface: énfasis bajo, como en claro), activa `#4DA3FF` (6,39:1), líneas de grilla `#2E2B45`, tooltip `#2A2742` con borde `#433F63`, área de línea de `rgba(77,163,255,.28)` a `rgba(77,163,255,.02)`, centro del donut en `text-primary`.
+- **Gráficos (AG Charts):** barras `chart-bar` y `chart-bar-strong` (ver "Charts"), líneas de grilla `#2E2B45`, tooltip `#2A2742` con borde `#433F63`, área de línea de `rgba(77,163,255,.28)` a `rgba(77,163,255,.02)`, centro del donut en `text-primary`.
 - **Tab bar mobile:** `rgba(30,27,46,.92)` con blur, borde superior `#2E2B45`.
 - **Botón de Google** *(verificado 2026-12-17)*: Google lo dibuja en un iframe; con la página en `color-scheme: dark` el navegador le pinta un fondo blanco opaco alrededor. El contenedor lleva `scheme-light` (`color-scheme: light`) y el recuadro desaparece; el botón `filled_blue` se ve bien sobre el fondo oscuro, no hace falta cambiar de tema.
 
@@ -296,6 +366,24 @@ Se cierran con click afuera (`host: { '(document:click)': … }`) y con Escape (
 - Disparador con forma de input y lista con el estilo de arriba (igual que el selector de mes). Posicionado con `@angular/cdk/overlay` para que no lo corte el `overflow` del modal.
 - Genérico (opciones + template por opción), para reutilizarlo después en Account, Paid To y Payment Method.
 
+**Lista corta: las 4 más usadas + "Show all"** *(propuesta 2026-12-18, pedida por el usuario; a futuro, sin implementar: roadmap US F.2.3)*. El dropdown abre con pocas opciones, para decidir rápido (ver "Feedback y tiempos", ley de Hick):
+```
+Food            ✓
+Transport
+Home
+Health
+─────────────────
+Show all (12)   ⌄
+```
+- **Dónde:** Category, Paid To, Account y Payment Method (gastos) y Account (ingresos). **No** en Currency (son 2 opciones) ni en el selector de mes (se busca por fecha, no por uso).
+- **Con 5 opciones o menos se muestran todas**, sin "Show all": ocuparía el mismo lugar que la opción que esconde.
+- **Más usadas:** por cantidad de usos en los últimos 3 meses; si empatan, la usada más recientemente. Si no alcanzan 4 con uso, se completa por orden alfabético. El orden no cambia mientras la lista está abierta.
+- **La opción elegida siempre se ve:** si no está entre las 4, ocupa el cuarto lugar.
+- **"Show all (N)"** agranda la misma lista, sin cerrarla ni elegir nada: las 4 quedan donde estaban y abajo sigue el resto, en orden alfabético y con scroll. Al volver a abrir, empieza corta otra vez.
+- **Teclado:** se llega con las flechas como a una opción más. Enter o Espacio la agrandan y la opción activa pasa a la primera nueva.
+- **Estilo:** `text-primary-text font-semibold`, separada con `border-t border-border-light`, con chevron de 16px.
+- Un `<select>` nativo no puede hacer esto: necesita el control propio y genérico de arriba.
+
 **Creación de entidades: ya no hay submenú dentro del dropdown** *(decidido 2026-11-01)*. El patrón anterior (acción "+ New X" al final del dropdown con submenú lateral) queda descartado. La creación se hace en la **columna derecha del modal** (ver "Modal Add Expense"), con el formulario de cada entidad (sin marco compartido), abierta desde la acción "+ Create X" junto al label del campo. Se mantienen:
 - Regla UX: **"Primero seleccionar. Crear solo si no existe."**
 - La entidad recién creada queda **autoseleccionada**.
@@ -304,12 +392,13 @@ Se cierran con click afuera (`host: { '(document:click)': … }`) y con Escape (
 
 ## Shell
 
-**Layout** (`app.html`) *(actualizado 2026-11-09, ver "Layout de tres columnas")*: grid `h-dvh min-h-180 overflow-hidden p-4` sobre el canvas, con columnas sidebar | contenido | Expense Detail y filas topbar | contenido.
+**Layout** (`app.html`) *(actualizado 2026-11-09, ver "Layout de tres columnas")*: grid `h-dvh min-h-216 overflow-hidden p-4` sobre el canvas, con columnas sidebar | contenido | Expense Detail y filas topbar | contenido.
 - Columnas `auto minmax(0,1fr) 0rem`; la tercera pasa a `25rem` cuando el host `<app-expense-detail-panel>` tiene contenido (`has-[>app-expense-detail-panel:not(:empty)]`), sin un signal en `App`. Transición de `grid-template-columns` de 250 ms, desactivada con `motion-reduce`.
 - Sin separación entre columnas (una columna de 0 igual sumaría el espacio): la sidebar lleva `mr-4` y el panel `pl-4`. Entre filas, `gap-y-4`.
 - La sidebar ocupa las dos filas; la topbar abarca contenido y panel; el panel arranca debajo de la topbar, con ancho fijo `w-100` para no comprimirse durante la animación.
 - `<main class="flex min-h-0 min-w-0 flex-col gap-4">` contiene la banda del mes y la grilla.
-- Provisorios: `min-h-180` (720px) y el ancho del panel (25rem con el `pl-4`).
+- Alto mínimo `min-h-216` (54rem) *(2026-12-18; antes `min-h-180`)*: con la fila de gráficos, por debajo de eso la grilla se quedaba sin filas. Alcanza para casi 4 filas y en 1366×768 no hace falta scroll de página.
+- Provisorio: el ancho del panel (25rem con el `pl-4`).
 
 **Sidebar**: card flotante de barra, `h-full w-64 rounded-lg border border-border-light bg-bg-surface p-4 shadow-xs`. El host (`<app-sidebar>`) lleva `min-h-0` y toma el alto de la fila del grid; ya no es `sticky`, porque la página no scrollea. Pendiente: sidebar colapsable (B.2.3).
 - Logo: cuadrado `h-10 w-10 rounded-md bg-primary text-white shadow-sm` con ícono de 20px; nombre `text-base font-semibold`, subtítulo `text-xs text-text-tertiary`; separado del menú con `border-b border-border-medium` (más oscuro que los divisores normales para marcar el encabezado de la app).
@@ -392,7 +481,7 @@ Pantalla de ingreso en `/login`, fuera del shell. **Una sola columna centrada** 
 - **Menos de 1024 o vertical:** tablet y mobile, Epic G (drawer o tab bar, lista de cards en lugar de grilla). Pendiente de diseño.
 - **Más de ≈2560 (con raíz de 18px):** la letra queda en 18px y el layout sigue ocupando el ancho completo.
 
-**Alto:** vale la regla de "sin scroll de página" a partir de 1080 de alto; como la raíz baja con el alto, en 768 todo se achica en proporción (14/16) y la regla se sostiene mejor. Debajo de `min-h-180` (45rem) la página scrollea en vez de aplastar el contenido.
+**Alto:** vale la regla de "sin scroll de página" a partir de 1080 de alto; como la raíz baja con el alto, en 768 todo se achica en proporción (14/16) y la regla se sostiene mejor. Debajo de `min-h-216` (54rem) la página scrollea en vez de aplastar el contenido.
 
 **Pruebas de referencia:** 1280×720, 1366×768, 1440×900, 1536×864, 1920×1080, 1920×1200, 2560×1440 y 3440×1440 (ultrapanorámico), más zoom del navegador al 150 % y 200 %.
 
@@ -429,7 +518,7 @@ montos:    min-h-28 (@7xl: min-h-20), una línea por moneda; income/expenses tex
 operador:  íconos Lucide `minus` y `equal` de 24px en text-text-tertiary, aria-hidden, alineados con los montos (mt-12 = p-4 + h-6 + gap-2; h-28, @7xl: h-20); solo desde @3xl
 comparación: text-xs, debajo de su monto; desde @7xl (banda de 80rem) al lado, en la misma línea. Cambian todas juntas
 pie:       mx-4 mt-1 border-t border-border-light pt-3 text-xs, flex wrap justify-between:
-           "Changes vs. <mes anterior>" (text-text-tertiary) · "Most used category [pastilla] · N expenses"
+           "Changes vs. <mes anterior>" (text-text-tertiary) · "Most used category [CategoryBadge] · N expenses"
 ```
 - **Por qué una banda:** cuatro cards del mismo tamaño dicen que los cuatro datos pesan lo mismo, y no es así. La cuenta con operadores muestra la relación (el Net sale de los otros dos) sin un gráfico.
 - **Container queries, no media queries:** la banda se adapta al ancho de `<main>`, que cambia al abrir Expense Detail. Por debajo de `@xl` (36rem) las celdas se apilan; entre `@xl` y `@3xl` (48rem) van en tres columnas sin operadores; desde `@3xl` aparecen los operadores. Los operadores son `hidden` y no ocupan columna.
@@ -446,7 +535,7 @@ pie:       mx-4 mt-1 border-t border-border-light pt-3 text-xs, flex wrap justif
   - Lectores de pantalla: cada comparación empieza con "vs. <mes anterior>:" en `sr-only`.
 - **Flecha de 14px:** la dirección sigue al valor (`arrow-up` / `arrow-down` / `equal`); el color dice si es bueno: `text-success` / `text-danger` / `text-text-tertiary`. Decorativa (`aria-hidden`): el texto queda en `text-text-secondary` y su signo lleva el significado.
 - **Pie solo con mes:** sin mes seleccionado (usuario sin movimientos) el pie no se muestra; quedaría la divisoria sola.
-- **Categoría más usada** (en el pie, a la derecha): "Most used category" en `text-text-secondary`, el nombre en pastilla chica (`rounded-full px-2.5 py-0.5 text-xs font-semibold`, tonos de `color-calculation.ts`, truncable con `max-w-48`) y "· N expenses" en `text-text-tertiary`. Sin categoría (o con error) no se muestra.
+- **Categoría más usada** (en el pie, a la derecha): "Most used category" en `text-text-secondary`, la categoría como `CategoryBadge` (`sm`), igual que en la grilla y la dona *(2026-12-19, pedido del usuario; antes, una pastilla propia sin ícono)*, y "· N expenses" en `text-text-tertiary`. Sin categoría (o con error) no se muestra.
 - **Carga** (solo la primera; en un `reload()` quedan los números viejos): dos barras `h-7 animate-pulse rounded-sm bg-border-medium motion-reduce:animate-none` en cada zona de montos, `aria-hidden`; la banda lleva `aria-busy`. **Error** *(2026-12-17, critique F10)*: un **solo aviso para toda la banda** en lugar de las celdas (antes "Couldn't load" en cada una, sin forma de reintentar ni aviso a lectores de pantalla): ícono `circle-alert` 20px `text-danger` (`aria-hidden`), "Couldn't load the monthly summary." en `text-sm font-medium text-text-primary` con `role="alert"`, y a la derecha el botón secundario "Try again" (`h-10 font-medium`, ver Botones) que llama a `reload()`. Mientras reintenta, el botón se deshabilita y dice "Trying again…". La banda conserva la card y su padding; el aviso va en una fila `flex flex-wrap items-center justify-between gap-4 p-4`.
 
 ## Modal Add Expense *(decidido 2026-11-01; layout de dos columnas y estado del panel implementados, compila, sin verificar visualmente; F.3.1 a F.3.6)*
@@ -503,9 +592,47 @@ acciones:   Cancel (secundario) a la izquierda, Create (primario) a la derecha, 
 - Las validaciones y sus mensajes salen del código (por ejemplo `min 0.01`), no de los mockups.
 
 ## Charts
-*(2026-12-13)* Librería: **AG Charts Community**. Un gráfico nunca mezcla monedas: control segmentado chico ARS | USD en la cabecera del gráfico, por defecto la moneda con más movimientos del período.
-- **Donut**: un color por categoría. Centro: monto total, 22-24px, font-weight 700, label "Total" debajo.
-- **Bar**: barra inactiva `#CFE3FF`, barra activa `primary` (`#0064C8`), grid lines `#E5EAF1`, tooltip blanco con `shadow-sm`.
+*(2026-12-13)* Librería: **AG Charts Community**. Un gráfico nunca mezcla monedas: control segmentado chico ARS | USD, por defecto la moneda con más movimientos del período. El control aparece solo si el mes tiene gastos en las dos. **Uno solo para los dos gráficos** *(2026-12-19, pedido del usuario; antes, uno en cada cabecera)*: la moneda elegida vale para ambos, se mantiene al guardar o borrar un gasto y vuelve a la inicial al cambiar de mes.
+
+**Una sola card para los dos gráficos** *(2026-12-19, pedido del usuario; antes, dos cards iguales)*: fila entre la banda del mes y la grilla, barras a la izquierda y dona a la derecha, con el mismo ancho. El selector de moneda va en una columna propia entre los dos, arriba, a la altura de los títulos; con una sola moneda la columna desaparece y los gráficos ocupan ese lugar. Card `h-64 rounded-lg border border-border-light bg-bg-surface p-8 shadow-xs`, separación `gap-8`. Los gráficos no llevan borde ni fondo propios. **Error:** un solo aviso para toda la card, "Couldn't load the expense charts.", con "Try again", como en la banda del mes.
+
+**Colores en los dos temas** *(2026-12-18)*: AG Charts acepta variables CSS desde la versión 14, así que los gráficos leen los tokens con `var(--color-…)`, como la grilla, y cambian solos con el tema.
+
+### Dona: gastos por categoría *(diseño 2026-12-18, implementado 2026-12-19 en `summary/category-chart`)*
+```
+                  Expenses by category
+     _____        ● Food             46%   $ 48.000,00
+   /       \      ● Transport        21%   $ 22.300,00
+  $ 104.300,00    ● Home             14%   $ 15.000,00
+   \ _____ /      ● Health            9%    $ 9.000,00
+                  ● Pets              6%    $ 6.000,00
+                  ● 3 more            4%    $ 4.000,00
+```
+- **Misma familia que la banda del mes:** `p-8` en la card (= el `p-4` de la banda más el `p-4` de sus celdas, así los títulos arrancan igual); encabezado `h-6` con ícono de 20px (`chart-pie`, `text-primary-text`) y título `text-sm font-semibold`; mismos textos de vacío y error y mismas barras de carga. Las barras por día usan lo mismo, con `chart-column`.
+- **Disposición:** la dona a la izquierda, usando todo el alto interno de la card (`h-48 w-48`, 12rem, agujero al 75%); a la derecha, título y lista. Con el título arriba de todo, la dona quedaba más chica y el total no entraba en el centro.
+- **Gráfico angosto** (menos de 30rem, por ejemplo con el detalle abierto en 1366×768): se oculta la dona y queda la lista, que tiene toda la información.
+- **Relleno liso**, sin degradado ni textura.
+- **Período:** el mes de la página. Sin selector propio: dos meses distintos en la misma pantalla se prestan a confusión.
+- **La lista es la que se lee; la dona da la proporción.** La lista va siempre a la vista, ordenada de mayor a menor, con nombre, porcentaje y monto. No alcanza con los colores: en la paleta hay pares casi iguales (emerald y teal; violet y fuchsia para quien no distingue bien el rojo), y dos categorías pueden tener el mismo color.
+- **La dona muestra todas las categorías; la lista, hasta 6 filas** *(2026-12-19, pedido del usuario)*. Con 6 categorías o menos, la lista las muestra todas. Con más: las 5 de mayor gasto y una última fila, con el punto en `border-medium`, que dice solo cuántas quedan ("7 more"), sin nombres para no llenarla de texto. Esa fila suma sus montos y porcentajes.
+- **Al pasar el mouse por un segmento:** el `CategoryBadge` de la categoría (ícono, nombre y color) arriba del puntero, siguiéndolo, con `rounded-lg shadow-md`. Nada más: sin monto. Es HTML propio: el cartel de AG Charts va apagado porque no puede mostrar componentes de Angular *(2026-12-19, pedido del usuario; antes, un cartel de AG Charts con solo el nombre)*.
+- **Color:** el de la categoría, tal cual, en los dos temas. Entre segmentos, separación de 2px en `bg-surface`. Cuatro colores en claro (emerald, amber, teal, lime) y uno en oscuro (brown) no llegan a 3:1 contra la card: lo compensa la lista.
+- **Centro:** total del mes **con centavos**, `text-base font-semibold tabular-nums`, con "Total" debajo en `text-label text-text-secondary`. *(2026-12-18, pedido del usuario: en una app de finanzas cada centavo cuenta; antes iba sin centavos, en `text-lg` y con el agujero al 62%.)* El agujero al 75% mide 9rem y entra hasta `$ 999.999.999,99` o `US$ 1.234.567,89` sin agrandar la card. Es HTML encima del gráfico, no texto del canvas: así usa los tokens y escala con la página.
+- **Porcentajes:** enteros; menos de 1 se muestra "<1%".
+- **Todos los gastos del mes cuentan**, también los Pending, igual que en Total expenses: los dos totales tienen que coincidir.
+- **Accesibilidad:** la lista es una lista real (`<ul>`). El gráfico repite lo mismo, así que va con `aria-hidden` y fuera del recorrido con teclado.
+- **Estados:** carga, un anillo y barras grises; vacío, "No expenses this month"; error, el aviso de la card.
+
+### Barras: gastos por día *(diseño 2026-12-18 a partir de una referencia del usuario; implementado 2026-12-20 en `summary/daily-chart`)*
+- **Una barra por día** del mes de la página. Los días sin gastos quedan vacíos.
+- **Un solo tono para todas las barras** y uno más fuerte para **el día de mayor gasto**, que lleva su monto arriba. El tono no significa nada más: los demás montos se ven al pasar el mouse. Si dos días empatan, los dos van en el tono fuerte y el monto va solo en el primero. El monto no se corta ni pisa el eje: el gráfico deja lugar arriba y a la derecha, y separa las etiquetas del eje Y si la barra más alta es de los días 1 a 4 *(2026-12-19)*.
+- **Colores** *(tokens agregados 2026-12-19)*: barras `--color-chart-bar` y destacada `--color-chart-bar-strong`. En claro, `color-mix(primary 70%, bg-surface)` (3,27:1) y `primary`. En oscuro, `color-mix(primary-text 60%, bg-surface)` (3,16:1) y `primary-text`. Reemplaza `#CFE3FF`, que daba 1,31:1 y no llegaba al 3:1 que pide este documento para gráficos.
+- **Al pasar el mouse por una barra** *(2026-12-19)*: un cartel chico con el día y el monto con centavos, "Nov 12 · $ 8.300,00". Los días sin gastos no muestran nada. Va arriba del puntero y lo sigue, como el de la dona: `bg-surface`, borde `border-medium`, `rounded-sm shadow-md`, `text-label font-medium`. La barra responde hasta 6px alrededor, porque al lado de un día muy alto las demás miden 1 o 2px.
+- **Ejes:** etiquetas en los días 1, 5, 10, 15, 20, 25 y 30; montos abreviados con `formatShortAmount` (`$400 k`, `$1,2 M`) *(2026-12-19: es el formato del navegador para Argentina; antes `$ 400k`)*, con no más de 4 líneas de guía, lisas y en `border-light`. Textos en `text-secondary`. Los dos colores van puestos a mano: los que trae AG Charts no cambian con el tema. Sin líneas verticales.
+- **Accesibilidad:** `role="img"` con un resumen ("Highest day: Nov 10, $ 45.000,00"). El detalle por día está en la grilla.
+- **Estados** *(2026-12-20)*: los mismos de la dona. Carga, barras grises con `animate-pulse`; vacío, "No expenses this month" en lugar de los ejes; error, el aviso de la card.
+
+### Líneas
 - **Line**: línea `primary` (`#0064C8`), área bajo la curva `linear-gradient(to bottom, rgba(0,100,200,0.22), rgba(0,100,200,0.02))`, puntos `primary` con borde blanco 3px.
 
 ## Tabla / AG Grid desktop
@@ -517,6 +644,7 @@ borderColor: 'var(--color-border-light)',
 rowHoverColor: 'var(--color-bg-hover)',
 selectedRowBackgroundColor: 'var(--color-primary-selected)',  // como el resto de elementos seleccionados
 foregroundColor: 'var(--color-text-primary)',
+browserColorScheme: 'inherit',   // barras de scroll según el tema (2026-12-19: por defecto quedaban claras en oscuro)
 fontFamily: ['-apple-system', 'BlinkMacSystemFont', 'Inter', 'sans-serif'],
 fontSize: '0.8125rem',              // 13px a raíz 16; rem para escalar con la raíz fluida (2026-12-17)
 rowHeight: '2.75rem',                // 44px
@@ -528,6 +656,8 @@ Columnas objetivo: Date, Merchant, Category, Account, Amount (alineado a la dere
 **Status: pastilla en los dos estados** *(2026-12-17)*: la celda muestra `StatusBadge` para Completed y Pending. Se probó marcar solo Pending (critique F5: la pastilla verde en cada fila era ruido) y se descartó por ahora: la celda vacía se leía como dato faltante. Alternativa pendiente de decidir: Completed como texto `text-text-tertiary` sin pastilla.
 **Alto de la grilla según sus filas** *(2026-12-17, critique F7; reemplaza "ocupa todo lo que sobra")*: con pocos gastos, la card se estiraba hasta el fondo y quedaba una losa blanca vacía. Ahora la grilla mide `encabezado + filas × alto de fila` (con un mínimo de **4 filas**, para que el aviso de carga o de "sin gastos" tenga lugar, y `1rem` de margen por si aparece la barra de scroll horizontal), calculado en rem con los mismos valores del tema. **Tope:** lo que sobra de la columna central; si las filas no entran, la card se achica a ese alto (`min-h-0` en host, card y `ag-grid-angular`) y AG Grid scrollea por dentro como antes. Debajo de una grilla corta se ve el canvas.
 **Grilla vacía** *(2026-12-17, polish)*: el aviso de AG Grid dice "No expenses this month" (`localeText.noRowsToShow`), igual que la banda; no el "No Rows To Show" por defecto.
+**Error al cargar la grilla** *(2026-12-19)*: si falla el pedido de gastos, la card queda en su lugar y, en vez de la tabla, muestra una línea: ícono `circle-alert` en `text-danger` (20px, `aria-hidden`) y "Couldn't load the expenses." en `text-sm font-medium text-text-primary`, igual que el aviso de los gráficos. Antes decía "No expenses this month", que era falso. **Sin "Try again" ni `role="alert"`:** la card de los gráficos, justo arriba, usa el mismo pedido; su botón recarga todo y su aviso ya se anuncia al lector de pantalla. Si la grilla se muestra alguna vez sin los gráficos, necesita los suyos.
+**Rango de fechas pendiente o fallido** *(2026-12-20)*: el mes de la página sale de ese pedido, así que sin él no se sabe si hay gastos. Mientras llega, la banda, los gráficos y la grilla muestran su carga; si falla, cada uno su aviso de error, y "Try again" vuelve a pedir el rango. El título del mes muestra una barra gris animada mientras carga y "Month unavailable" si falla; "No expenses" queda para la cuenta sin gastos. Los textos de mes vacío aparecen solo cuando los datos llegaron y están vacíos.
 **Amount con `minWidth: 160`** *(2026-12-17, D8)*: AG Grid corta con "…" lo que no entra, y `US$ 1.234.567,89` no entra en el `minWidth: 120` por defecto. Con 160 la grilla scrollea antes de cortar un monto.
 
 ## Mobile

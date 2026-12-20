@@ -47,6 +47,8 @@
   >
     @for (category of categories(); track category.id; let i = $index) {
       @let isSelected = category.id === value();
+      <!-- The click is for the mouse; focus and keys stay on the trigger (aria-activedescendant). -->
+      <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
       <li
         role="option"
         [id]="optionId(i)"

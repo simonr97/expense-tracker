@@ -2,7 +2,7 @@ import { Component, inject, signal, computed } from '@angular/core';
 import { AuthService } from '../../auth/auth';
 import { Router } from '@angular/router';
 import { IconRenderer } from '../../shared/icon-renderer/icon-renderer';
-import { Theme } from '../../shared/theme/theme';
+import { ThemeService } from '../../shared/theme/theme';
 
 @Component({
   selector: 'app-user-menu',
@@ -17,7 +17,7 @@ import { Theme } from '../../shared/theme/theme';
 export class UserMenu {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
-  private readonly themeService = inject(Theme);
+  private readonly themeService = inject(ThemeService);
 
   currentUser = this.authService.currentUser;
 
@@ -48,7 +48,7 @@ export class UserMenu {
     this.isOpen.update((value) => !value);
   }
 
-  // Dark mode switch (here "for now"); the state lives in the Theme service.
+  // Dark mode switch (here "for now"); the state lives in ThemeService.
   isDark = this.themeService.isDark;
 
   toggleTheme() {

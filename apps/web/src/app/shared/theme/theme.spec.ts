@@ -1,15 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 
-import { Theme } from './theme';
+import { ThemeService } from './theme';
 
-describe('Theme', () => {
-  let service: Theme;
+describe('ThemeService', () => {
+  let service: ThemeService;
 
   beforeEach(() => {
     document.documentElement.removeAttribute('data-theme');
     localStorage.removeItem('theme');
     TestBed.configureTestingModule({});
-    service = TestBed.inject(Theme);
+    service = TestBed.inject(ThemeService);
   });
 
   afterEach(() => {

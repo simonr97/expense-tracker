@@ -1,0 +1,95 @@
+<!-- Expenses by category (D.3.1; design system: "Charts" > "Dona"). The card, the currency and the load error are
+     in ExpensesCharts.
+     The list is what gets read (name, share, amount); the donut only gives the proportion, because some category
+     colors are nearly equal and two categories can share one. Below 30rem of width only the list is left. -->
+<section aria-labelledby="category-chart-title" class="@container h-full">
+  <div class="flex h-full gap-8">
+    <!-- aria-hidden: the list next to it says the same in text. -->
+    @if (loading()) {
+      <div
+        class="hidden h-48 w-48 shrink-0 animate-pulse rounded-full bg-border-medium p-6 motion-reduce:animate-none @min-[30rem]:block"
+        aria-hidden="true"
+      >
+        <div class="h-full w-full rounded-full bg-bg-surface"></div>
+      </div>
+    } @else if (expensesByCategory().length > 0) {
+      <div
+        class="relative hidden h-48 w-48 shrink-0 @min-[30rem]:block"
+        aria-hidden="true"
+        (mousemove)="movePointer($event)"
+        (mouseleave)="pointer.set(null)"
+      >
+        <ag-charts class="absolute -inset-1 block" [options]="chartOptions()" />
+        <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+          <span
+            class="text-base font-semibold leading-tight whitespace-nowrap text-text-primary tabular-nums"
+            >{{ formatAmount(grandTotal(), currency()) }}</span
+          >
+          <span class="text-label text-text-secondary">Total</span>
+        </div>
+        <!-- Hover: the badge sits above the mouse and follows it. pointer-events-none: it never blocks the segment. -->
+        @let position = pointer();
+        @if (position && hoveredCategory(); as category) {
+          <div
+            class="pointer-events-none absolute z-10 flex -translate-x-1/2 -translate-y-[calc(100%+0.75rem)] rounded-lg shadow-md"
+            [style.left.px]="position.x"
+            [style.top.px]="position.y"
+          >
+            <app-category-badge [category]="category" />
+          </div>
+        }
+      </div>
+    }
+    <div class="flex min-w-0 flex-1 flex-col gap-4">
+      <div class="flex h-6 min-w-0 items-center gap-2">
+        <span class="flex shrink-0 text-primary-text" aria-hidden="true">
+          <app-icon-renderer [iconName]="'chart-pie'" [iconColor]="'currentColor'" [size]="20" />
+        </span>
+        <h2 id="category-chart-title" class="truncate text-sm font-semibold text-text-primary">
+          Expenses by category
+        </h2>
+      </div>
+
+      @if (loading()) {
+        <!-- Same shape as the list rows (dot, name, share, amount), so nothing moves when the data arrives. -->
+        <div
+          class="flex flex-1 animate-pulse flex-col gap-1.5 motion-reduce:animate-none"
+          aria-hidden="true"
+        >
+          @for (nameWidth of ['w-24', 'w-32', 'w-20', 'w-28', 'w-24']; track $index) {
+            <div class="flex h-5 items-center gap-3">
+              <div class="h-2.5 w-2.5 shrink-0 rounded-full bg-border-medium"></div>
+              <div class="h-3.5 rounded-sm bg-border-medium" [class]="nameWidth"></div>
+              <div class="ml-auto h-3.5 w-8 rounded-sm bg-border-medium"></div>
+              <div class="ml-3 h-3.5 w-20 rounded-sm bg-border-medium"></div>
+            </div>
+          }
+        </div>
+      } @else if (expensesByCategory().length > 0) {
+        <!-- Subgrid: every row shares the columns, so shares and amounts line up whatever their length. -->
+        <ul
+          class="grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto_auto] content-start gap-x-3 gap-y-1.5 text-sm leading-5"
+        >
+          @for (category of visibleCategories(); track category.categoryId) {
+            <li class="col-span-full grid grid-cols-subgrid items-center">
+              <span
+                class="h-2.5 w-2.5 rounded-full"
+                [style.background-color]="category.color"
+                aria-hidden="true"
+              ></span>
+              <span class="truncate text-text-primary">{{ category.name }}</span>
+              <span class="text-right text-text-secondary tabular-nums">{{
+                formatPercentage(category.percentage)
+              }}</span>
+              <span class="pl-3 text-right font-semibold text-text-primary tabular-nums">{{
+                formatAmount(category.total, currency())
+              }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="flex flex-1 items-center text-sm text-text-tertiary">No expenses this month</p>
+      }
+    </div>
+  </div>
+</section>

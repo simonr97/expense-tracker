@@ -30,13 +30,13 @@ function preSetColors(){
   styleUrl: './category-quick-create.css',
 })
 export class CategoryQuickCreate {
-  private readonly categorieService = inject(CategoriesService)
+  private readonly categoryService = inject(CategoriesService)
 
   // Emits the created category so the parent can reload the list and autoselect it.
   createdCategory = output<Category>();
   closed = output<void>();
 
-  categories = this.categorieService.getCategories
+  categories = this.categoryService.getCategories
 
   readonly colors = preSetColors();
   readonly icons = preSetIcons();
@@ -68,7 +68,7 @@ export class CategoryQuickCreate {
   onSubmitNewCategory(event: Event){
     event.preventDefault();
     const categoryName = this.categoryFormModel();
-    return this.categorieService.postCategory(categoryName).subscribe({
+    return this.categoryService.postCategory(categoryName).subscribe({
       next: (response) =>{
         this.createdCategory.emit(response)
       },error: (err) =>{

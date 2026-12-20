@@ -39,7 +39,12 @@
         class="flex h-10 items-center gap-2 rounded-md px-2 text-text-primary transition-colors hover:bg-bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-app disabled:cursor-default disabled:opacity-60 disabled:hover:bg-transparent"
         [class.bg-bg-surface]="isOpen()"
       >
-        <span class="text-xl font-semibold">{{ selectedMonth()?.label ?? 'No expenses' }}</span>
+        @if (loading()) {
+          <span class="h-6 w-44 animate-pulse rounded-sm bg-text-disabled motion-reduce:animate-none" aria-hidden="true"></span>
+          <span class="sr-only">Loading month</span>
+        } @else {
+          <span class="text-xl font-semibold">{{ monthLabel() }}</span>
+        }
         <span class="flex text-text-secondary transition-transform duration-200" [class.rotate-180]="isOpen()" aria-hidden="true">
           <app-icon-renderer [iconName]="'chevron-down'" [iconColor]="'currentColor'" [size]="20" />
         </span>
@@ -62,6 +67,8 @@
         @for (option of monthOptions(); track option.date.getTime()) {
           @let isSelected = option.date.getTime() === selectedMonth()?.date?.getTime();
           @let isActive = $index === activeIndex();
+          <!-- The click is for the mouse; focus and keys stay on the listbox (aria-activedescendant). -->
+          <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
           <li
             [id]="'month-option-' + $index"
             role="option"

@@ -1,5 +1,5 @@
 <!-- Shell (design system: "Layout de tres columnas"): fits the viewport with no page scroll; only the grid and
-     panels scroll inside. Below min-h (45rem) the page scrolls instead of squeezing the content.
+     panels scroll inside. Below min-h (54rem) the page scrolls instead of squeezing the content.
 
      Columns: sidebar | content | Expense Detail. The third column is 0 while the panel host is empty (the @if is
      false) and opens to 25rem when it has content, with :has() instead of a signal in Layout. Same number of tracks in
@@ -8,7 +8,7 @@
 
      Rows: topbar | content. The topbar spans the content and panel columns; the panel starts under it. -->
 <div
-  class="grid h-dvh min-h-180 grid-cols-[auto_minmax(0,1fr)_0rem] grid-rows-[auto_minmax(0,1fr)] gap-y-4 overflow-hidden p-4 transition-[grid-template-columns] duration-250 ease-out motion-reduce:transition-none has-[>app-expense-detail-panel:not(:empty)]:grid-cols-[auto_minmax(0,1fr)_25rem]"
+  class="grid h-dvh min-h-216 grid-cols-[auto_minmax(0,1fr)_0rem] grid-rows-[auto_minmax(0,1fr)] gap-y-4 overflow-hidden p-4 transition-[grid-template-columns] duration-250 ease-out motion-reduce:transition-none has-[>app-expense-detail-panel:not(:empty)]:grid-cols-[auto_minmax(0,1fr)_25rem]"
 >
   <app-sidebar class="row-span-2 mr-4 min-h-0" />
   <app-topbar class="col-span-2" />
@@ -16,6 +16,7 @@
     <!-- shrink-0: the band keeps its height. The grid grows with its rows up to what is left (min-h-0, no flex-1),
          so a short month doesn't leave an empty white slab (critique F7); past that it scrolls inside. -->
     <app-summary-cards class="shrink-0" />
+    <app-expenses-charts class="shrink-0" />
     <app-expenses-grid class="flex min-h-0 flex-col" />
     <!-- Outlet for the routes inside the app (child routes of Layout).
          hidden: the empty outlet would still take a gap-4 below the grid. Routed components render as its siblings. -->

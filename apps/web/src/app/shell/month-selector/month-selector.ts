@@ -19,7 +19,7 @@ export class MonthSelector {
 
   private readonly expensesService = inject(ExpensesService)
 
-  dateRange = this.expensesService.getDateRange;
+  private readonly expensesDateRange = this.expensesService.expensesDateRange;
 
   isOpen = signal(false);
 
@@ -32,12 +32,12 @@ export class MonthSelector {
   yearMonth = model<string | undefined>(undefined);
 
   formattedMaxDate = computed(() => {
-  const max = this.dateRange.value()?.max;
+  const max = this.expensesDateRange()?.max;
   return max ? new Date(max) : null;
   });
 
   formattedMinDate = computed(() => {
-  const min = this.dateRange.value()?.min;
+  const min = this.expensesDateRange()?.min;
   return min ? new Date(min) : null;
   });
 
@@ -78,6 +78,15 @@ export class MonthSelector {
       const previousTime = previous?.value?.date.getTime();
       return options.find(option => option.date.getTime() === previousTime) ?? options[0] ?? null;
     },
+  });
+
+  protected readonly loading = this.expensesService.dateRangeLoading;
+
+  // Without a month: either the date range failed or the account has no expenses yet.
+  protected readonly monthLabel = computed(() => {
+    const month = this.selectedMonth();
+    if (month) return month.label;
+    return this.expensesService.expensesError() ? 'Month unavailable' : 'No expenses';
   });
 
   toggle(){

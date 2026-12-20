@@ -3,11 +3,8 @@ import { SummaryService } from '../summary';
 import { CurrencyTotal, CurrentPreviousTotal } from '../summary.model';
 import { formatAmount } from '../../shared/field-formatter';
 import { IconRenderer } from '../../shared/icon-renderer/icon-renderer';
-import { SelectedYearMonth } from '../../shared/selected-year-month/selected-year-month';
-import {
-  colorCalculationBackground,
-  colorCalculationForeground,
-} from '../../shared/color-calculation';
+import { SelectedYearMonthService } from '../../shared/selected-year-month/selected-year-month';
+import { CategoryBadge } from '../../categories/category-badge/category-badge';
 
 type Currency = CurrencyTotal['currency'];
 type Trend = 'up' | 'down' | 'flat';
@@ -150,19 +147,24 @@ function toNetLines(incomes: CurrentPreviousTotal, expenses: CurrentPreviousTota
 
 @Component({
   selector: 'app-summary-cards',
-  imports: [IconRenderer],
+  imports: [IconRenderer, CategoryBadge],
   templateUrl: './summary-cards.html',
   styleUrl: './summary-cards.css',
 })
 export class SummaryCards {
   private readonly summaryService = inject(SummaryService);
-  private readonly selectedYearMonthService = inject(SelectedYearMonth);
+  private readonly selectedYearMonthService = inject(SelectedYearMonthService);
 
   protected readonly trendIcons = trendIcons;
   protected readonly toneColors = toneColors;
 
   summary = this.summaryService.summary;
-  getSummary = this.summaryService.getSummary;
+  protected readonly loading = this.summaryService.summaryLoading;
+  protected readonly error = this.summaryService.summaryError;
+
+  protected reloadSummary() {
+    this.summaryService.reloadSummary();
+  }
 
   readonly incomeLines = computed(() => {
     const summary = this.summary();
@@ -186,14 +188,6 @@ export class SummaryCards {
     const [year, month] = yearMonth.split('-').map(Number);
     // month - 2: month is 1-based and we want the one before; -1 rolls back to December of the year before.
     return monthLabelFormatter.format(new Date(Date.UTC(year, month - 2, 1)));
-  });
-
-  // Pill colors of the most used category, same mix as CategoryBadge.
-  readonly categoryColors = computed(() => {
-    const color = this.summary()?.mostUsedCategory?.color;
-    return color
-      ? { text: colorCalculationForeground(color), background: colorCalculationBackground(color) }
-      : undefined;
   });
 
   readonly categoryCountLabel = computed(() => {
