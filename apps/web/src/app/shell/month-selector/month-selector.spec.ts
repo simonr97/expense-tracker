@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { MonthSelector } from './month-selector';
 import { ExpensesService } from '../../expenses/expenses';
+import { ExpenseDateRange } from '../../expenses/expenses.model';
 
 describe('MonthSelector', () => {
   let component: MonthSelector;
@@ -12,7 +13,9 @@ describe('MonthSelector', () => {
   // The selector only reads the expenses date range. A stub with three months (Dec, Nov, Oct 2026, most recent
   // first) keeps the test away from HTTP and the session.
   const expensesStub = {
-    getDateRange: { value: signal({ min: '2026-10-15T12:00:00Z', max: '2026-12-15T12:00:00Z' }) },
+    expensesDateRange: signal<ExpenseDateRange | undefined>(undefined),
+    dateRangeLoading: signal(false),
+    expensesError: signal<Error | undefined>(undefined),
   };
 
   const press = (element: Element, key: string) =>
@@ -26,6 +29,10 @@ describe('MonthSelector', () => {
   beforeEach(async () => {
     // jsdom has no scrollIntoView; the component calls it to keep the active option visible.
     Element.prototype.scrollIntoView ??= () => undefined;
+
+    expensesStub.expensesDateRange.set({ min: '2026-10-15T12:00:00Z', max: '2026-12-15T12:00:00Z' });
+    expensesStub.dateRangeLoading.set(false);
+    expensesStub.expensesError.set(undefined);
 
     await TestBed.configureTestingModule({
       imports: [MonthSelector],
@@ -44,6 +51,24 @@ describe('MonthSelector', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
     expect(component.yearMonth()).toBe('2026-12');
+  });
+
+  // "No expenses" is only true when the date range arrived and is empty.
+  it('tells loading, failed and no expenses apart', async () => {
+    expensesStub.expensesDateRange.set(undefined);
+    expensesStub.dateRangeLoading.set(true);
+    await render();
+    expect(trigger().textContent?.trim()).toBe('Loading month');
+
+    expensesStub.dateRangeLoading.set(false);
+    expensesStub.expensesError.set(new Error('500'));
+    await render();
+    expect(trigger().textContent?.trim()).toBe('Month unavailable');
+
+    expensesStub.expensesError.set(undefined);
+    expensesStub.expensesDateRange.set({ min: null, max: null });
+    await render();
+    expect(trigger().textContent?.trim()).toBe('No expenses');
   });
 
   it('opens with ArrowDown, moves with the arrows and picks with Enter', async () => {

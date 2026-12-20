@@ -25,10 +25,7 @@ export class CategoryChart {
     this.expensesByCategory().reduce((sum, category) => sum + category.total, 0),
   );
   protected readonly currency = this.chartCurrencyService.currency;
-  protected readonly loading = computed(() => {
-    const resource = this.expensesService.getExpensesByYearMonth;
-    return resource.isLoading() && !resource.hasValue();
-  });
+  protected readonly loading = this.expensesService.expensesLoading;
 
   protected readonly chartOptions = computed<AgChartOptions>(() => {
     // Every category, not just the ones in the list: the hover tells the rest apart.

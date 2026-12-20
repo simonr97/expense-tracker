@@ -71,7 +71,13 @@ export class ExpensesGrid {
     this.gridApi.set(event.api);
   }
 
-  expensesByYearMonth = this.expensesService.getExpensesByYearMonth;
+  // Also in a reload, unlike the charts: the overlay covers the rows until the new ones arrive.
+  protected readonly loading = computed(
+    () =>
+      this.expensesService.expensesLoading() ||
+      this.expensesService.getExpensesByYearMonth.isLoading(),
+  );
+  protected readonly error = this.expensesService.expensesError;
   expensesOfMonth = this.expensesService.expensesOfMonth;
 
   protected readonly gridTheme = gastoProGridTheme;

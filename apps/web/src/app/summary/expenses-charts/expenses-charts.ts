@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ExpensesService } from '../../expenses/expenses';
 import { IconRenderer } from '../../shared/icon-renderer/icon-renderer';
 import { CategoryChart } from '../category-chart/category-chart';
@@ -13,12 +13,10 @@ import { DailyChart } from '../daily-chart/daily-chart';
 })
 export class ExpensesCharts {
   private readonly expensesService = inject(ExpensesService);
-  protected readonly expensesByYearMonth = this.expensesService.getExpensesByYearMonth;
-  protected readonly loading = computed(
-    () => this.expensesByYearMonth.isLoading() && !this.expensesByYearMonth.hasValue(),
-  );
+  protected readonly loading = this.expensesService.expensesLoading;
+  protected readonly error = this.expensesService.expensesError;
 
-  reloadExpenses() {
-    this.expensesByYearMonth.reload();
+  protected reloadExpenses() {
+    this.expensesService.reloadExpenses();
   }
 }

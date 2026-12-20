@@ -28,6 +28,31 @@ export class ExpensesService {
     return resource.hasValue() ? resource.value() : [];
   });
 
+  readonly expensesDateRange = computed(() => {
+    const resource = this.getDateRange;
+    return resource.hasValue() ? resource.value() : undefined;
+  });
+
+  // The month comes from the date range, so its expenses can't be requested until the range arrives. Loading and
+  // error count both requests: while the range is on its way, or if it fails, the month isn't empty: it is unknown.
+  // First load only; in a reload() the old data stays on screen.
+  readonly dateRangeLoading = computed(
+    () => this.getDateRange.isLoading() && !this.getDateRange.hasValue(),
+  );
+  readonly expensesLoading = computed(() => {
+    const resource = this.getExpensesByYearMonth;
+    return this.dateRangeLoading() || (resource.isLoading() && !resource.hasValue());
+  });
+  readonly expensesError = computed(
+    () => this.getDateRange.error() ?? this.getExpensesByYearMonth.error(),
+  );
+
+  // Requests again what failed. When the range arrives, it sets the month and that requests the expenses.
+  reloadExpenses() {
+    if (this.getDateRange.error()) this.getDateRange.reload();
+    else this.getExpensesByYearMonth.reload();
+  }
+
   selectExpense = computed(() => {
     const id = this.selectedRowId();
     return this.expensesOfMonth().find((e) => e.id === id) ?? undefined;

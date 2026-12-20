@@ -30,10 +30,7 @@ export class DailyChart {
   private readonly expensesService = inject(ExpensesService);
   private readonly chartCurrencyService = inject(ChartCurrencyService);
   private readonly selectedYearMonthService = inject(SelectedYearMonthService);
-  protected readonly loading = computed(() => {
-    const resource = this.expensesService.getExpensesByYearMonth;
-    return resource.isLoading() && !resource.hasValue();
-  });
+  protected readonly loading = this.expensesService.expensesLoading;
 
   protected readonly chartOptions = computed<AgChartOptions>(() => {
     const data = this.expensesByDay();

@@ -159,7 +159,12 @@ export class SummaryCards {
   protected readonly toneColors = toneColors;
 
   summary = this.summaryService.summary;
-  getSummary = this.summaryService.getSummary;
+  protected readonly loading = this.summaryService.summaryLoading;
+  protected readonly error = this.summaryService.summaryError;
+
+  protected reloadSummary() {
+    this.summaryService.reloadSummary();
+  }
 
   readonly incomeLines = computed(() => {
     const summary = this.summary();

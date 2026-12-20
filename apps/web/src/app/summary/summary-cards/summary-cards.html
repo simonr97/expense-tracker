@@ -9,11 +9,11 @@
      currencies (min-h-28 below, min-h-20 beside); with one currency the line is centered. -->
 <!-- The gray loading bars are aria-hidden; aria-busy tells screen readers the band is loading. -->
 <section
-  [attr.aria-busy]="getSummary.isLoading() && !summary()"
+  [attr.aria-busy]="loading()"
   aria-label="Monthly summary"
   class="@container rounded-lg border border-border-light bg-bg-surface p-4 shadow-xs"
 >
-  @if (getSummary.error()) {
+  @if (error()) {
     <!-- One notice for the whole band (critique F10): the old "Couldn't load" in every cell had no way to retry and
          wasn't announced. role="alert" on the message only, so the button isn't read as part of it. -->
     <div class="flex flex-wrap items-center justify-between gap-4 p-4">
@@ -25,11 +25,11 @@
       </div>
       <button
         type="button"
-        (click)="getSummary.reload()"
-        [disabled]="getSummary.isLoading()"
+        (click)="reloadSummary()"
+        [disabled]="loading()"
         class="h-10 shrink-0 rounded-md border border-border-medium bg-bg-surface px-4 text-sm font-medium text-text-primary transition-colors hover:border-primary-border hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/12 disabled:cursor-default disabled:opacity-60 disabled:hover:border-border-medium disabled:hover:bg-bg-surface"
       >
-        {{ getSummary.isLoading() ? 'Trying again…' : 'Try again' }}
+        {{ loading() ? 'Trying again…' : 'Try again' }}
       </button>
     </div>
   } @else {
@@ -45,7 +45,7 @@
           </span>
           <h2 class="text-sm font-semibold text-text-primary">Total income</h2>
         </div>
-        @if (getSummary.isLoading() && !summary()) {
+        @if (loading()) {
           <div class="flex min-h-28 @7xl:min-h-20 flex-col justify-center gap-2" aria-hidden="true">
             <div class="h-7 w-36 animate-pulse rounded-sm bg-border-medium motion-reduce:animate-none"></div>
             <div class="h-7 w-24 animate-pulse rounded-sm bg-border-medium motion-reduce:animate-none"></div>
@@ -86,7 +86,7 @@
           </span>
           <h2 class="text-sm font-semibold text-text-primary">Total expenses</h2>
         </div>
-        @if (getSummary.isLoading() && !summary()) {
+        @if (loading()) {
           <div class="flex min-h-28 @7xl:min-h-20 flex-col justify-center gap-2" aria-hidden="true">
             <div class="h-7 w-36 animate-pulse rounded-sm bg-border-medium motion-reduce:animate-none"></div>
             <div class="h-7 w-24 animate-pulse rounded-sm bg-border-medium motion-reduce:animate-none"></div>
@@ -127,7 +127,7 @@
           </span>
           <h2 class="text-sm font-semibold text-text-primary">Net balance</h2>
         </div>
-        @if (getSummary.isLoading() && !summary()) {
+        @if (loading()) {
           <div class="flex min-h-28 @7xl:min-h-20 flex-col justify-center gap-2" aria-hidden="true">
             <div class="h-8 w-40 animate-pulse rounded-sm bg-border-medium motion-reduce:animate-none"></div>
             <div class="h-8 w-28 animate-pulse rounded-sm bg-border-medium motion-reduce:animate-none"></div>
@@ -181,7 +181,7 @@
             <app-category-badge class="flex" [category]="category" />
             <span class="shrink-0 text-text-tertiary">· {{ categoryCountLabel() }}</span>
           </div>
-        } @else if (getSummary.isLoading() && !summary()) {
+        } @else if (loading()) {
           <div class="h-5.75 w-56 animate-pulse rounded-full bg-border-medium motion-reduce:animate-none" aria-hidden="true"></div>
         }
       </footer>
