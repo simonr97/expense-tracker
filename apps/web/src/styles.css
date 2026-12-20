@@ -174,6 +174,13 @@
   --cat-fg-mix: white;
 }
 
+/* Fade when the theme changes (design system: "Cambio de tema"). Started by ThemeService. */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+
 /* Shadows in dark: Tailwind inlines the shadow sizes, but each utility reads its color from --tw-shadow-color.
    Darker and stronger, only to separate what floats; size and blur stay the same. */
 [data-theme="dark"] .shadow-xs {

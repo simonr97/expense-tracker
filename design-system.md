@@ -281,6 +281,9 @@ Tema **sutil con superficies violeta/púrpura**, no un cambio de blanco a negro.
 
 **Cómo se aplica:** `data-theme="dark"` o `"light"` en `<html>`. Los valores oscuros redefinen las variables en un bloque `[data-theme="dark"]` de `styles.css` (fuera del `@theme`, después de él), con `color-scheme: dark` para los controles nativos. Para clases puntuales existe la variante `dark:` (`@custom-variant dark`). Tema inicial: el guardado en `localStorage` (`theme`) o, si no hay, el del sistema (`prefers-color-scheme`); un script en `index.html` pone el atributo antes de que arranque Angular, así no parpadea el claro. **Estado en Angular:** el servicio `Theme` (`shared/theme/theme.ts`) expone `theme()` (`'light' | 'dark'`, solo lectura), `isDark()` y `toggle()`; arranca leyendo el atributo que puso el script y es el único que lo cambia (con `localStorage` en try/catch). Los componentes no preguntan por el tema: los colores salen de los tokens. La excepción son los gráficos (AG Charts dibuja en canvas y necesita valores en JS): leen los tokens con `getComputedStyle` cuando cambia `theme()`.
 
+### Cambio de tema
+*(2026-12-19, pedido del usuario)* Fundido de **200 ms** de toda la página, con `document.startViewTransition` en `ThemeService`: incluye los gráficos, que una transición de CSS no alcanza porque se dibujan en canvas. Solo cambian los colores, así que se mantiene con `prefers-reduced-motion` (ver "Movimiento"). Si el navegador no tiene esa función, cambia de golpe.
+
 ### Tokens
 | Token | Claro | Oscuro | Contraste (oscuro) |
 |---|---|---|---|

@@ -7,8 +7,8 @@ const STORAGE_KEY = 'theme';
 // Light / dark theme (design system: "Tema oscuro"). The inline script in index.html sets data-theme on <html>
 // before Angular starts (saved choice, or the system's), so the light theme never flashes; this service starts
 // from that attribute and is the only one that changes it afterwards.
-// Components don't ask for the theme: their colors come from the tokens. The exception are the charts (AG Charts
-// draws on canvas): they read the tokens with getComputedStyle when theme() changes.
+// Components don't ask for the theme: their colors come from the tokens. The charts too: AG Charts draws on
+// canvas, but it accepts var(--color-…) and redraws when the theme changes.
 @Service()
 export class ThemeService {
   private readonly document = inject(DOCUMENT);
@@ -26,11 +26,19 @@ export class ThemeService {
 
   setTheme(theme: ThemeName) {
     this.currentTheme.set(theme);
-    this.document.documentElement.setAttribute('data-theme', theme);
+    this.applyWithFade(() => this.document.documentElement.setAttribute('data-theme', theme));
     try {
       localStorage.setItem(STORAGE_KEY, theme);
     } catch {
       // Blocked storage: the theme still changes, it just isn't remembered.
     }
+  }
+
+  // Fades the whole page, charts included (a CSS transition can't reach their canvas). The duration is in styles.css.
+  // Browsers without view transitions change at once.
+  private applyWithFade(change: () => void) {
+    if (!this.document.startViewTransition) return change();
+    // ready rejects when another change starts before this fade ends; the theme is applied all the same.
+    this.document.startViewTransition(change).ready.catch(() => undefined);
   }
 }
