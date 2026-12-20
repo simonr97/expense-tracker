@@ -46,6 +46,8 @@ const gastoProGridTheme = themeQuartz.withParams({
   // primary-selected: same as every other selected element (primary-soft was indistinguishable from hover).
   selectedRowBackgroundColor: 'var(--color-primary-selected)',
   foregroundColor: 'var(--color-text-primary)',
+  // The page's light / dark scheme, for the scrollbars: by default AG Grid keeps them light.
+  browserColorScheme: 'inherit',
   fontFamily: ['-apple-system', 'BlinkMacSystemFont', 'Inter', 'sans-serif'],
   // rem (13 / 44 / 42px at a 16px root) so the grid scales with the fluid root like the rest of the UI.
   fontSize: '0.8125rem',

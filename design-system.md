@@ -640,6 +640,7 @@ borderColor: 'var(--color-border-light)',
 rowHoverColor: 'var(--color-bg-hover)',
 selectedRowBackgroundColor: 'var(--color-primary-selected)',  // como el resto de elementos seleccionados
 foregroundColor: 'var(--color-text-primary)',
+browserColorScheme: 'inherit',   // barras de scroll según el tema (2026-12-19: por defecto quedaban claras en oscuro)
 fontFamily: ['-apple-system', 'BlinkMacSystemFont', 'Inter', 'sans-serif'],
 fontSize: '0.8125rem',              // 13px a raíz 16; rem para escalar con la raíz fluida (2026-12-17)
 rowHeight: '2.75rem',                // 44px
