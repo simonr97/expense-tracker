@@ -1,0 +1,29 @@
+<!-- ARS | USD control of the charts: a styled radio group, so the arrow keys work (same idea as Expense | Income). -->
+@if (chartCurrencyService.hasBothCurrencies()) {
+  <fieldset
+    class="flex h-8 divide-x divide-border-light overflow-hidden rounded-sm border border-border-medium"
+  >
+    <legend class="sr-only">Currency</legend>
+    @for (option of currencies; track option) {
+      <label class="flex cursor-pointer">
+        <input
+          type="radio"
+          name="chart-currency"
+          class="peer sr-only"
+          [value]="option"
+          [checked]="option === chartCurrencyService.currency()"
+          (change)="chartCurrencyService.chooseCurrency(option)"
+        />
+        <span
+          class="flex items-center px-2.5 text-xs transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-inset peer-focus-visible:ring-primary-text"
+          [class]="
+            option === chartCurrencyService.currency()
+              ? 'bg-primary-selected font-semibold text-primary-text'
+              : 'text-text-secondary hover:bg-bg-hover'
+          "
+          >{{ option }}</span
+        >
+      </label>
+    }
+  </fieldset>
+}

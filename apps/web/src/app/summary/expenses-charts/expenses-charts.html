@@ -1,0 +1,37 @@
+<!-- One card for both charts (design system: "Charts"): expenses by day on the left, by category on the right, and
+     between them the currency, which applies to both. p-8 here = the month band's p-4 + its cells' p-4, so titles
+     line up. -->
+<div
+  [attr.aria-busy]="loading()"
+  class="h-64 rounded-lg border border-border-light bg-bg-surface p-8 shadow-xs"
+>
+  @if (expensesByYearMonth.error()) {
+    <!-- The expenses grid uses the same request, so this button reloads it too. -->
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex min-w-0 items-center gap-3">
+        <span class="flex shrink-0 text-danger" aria-hidden="true">
+          <app-icon-renderer [iconName]="'circle-alert'" [iconColor]="'currentColor'" [size]="20" />
+        </span>
+        <p role="alert" class="text-sm font-medium text-text-primary">
+          Couldn't load the expense charts.
+        </p>
+      </div>
+      <button
+        type="button"
+        (click)="reloadExpenses()"
+        [disabled]="loading()"
+        class="h-10 shrink-0 rounded-md border border-border-medium bg-bg-surface px-4 text-sm font-medium text-text-primary transition-colors hover:border-primary-border hover:bg-bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary disabled:cursor-default disabled:opacity-60 disabled:hover:border-border-medium disabled:hover:bg-bg-surface"
+      >
+        {{ loading() ? 'Trying again…' : 'Try again' }}
+      </button>
+    </div>
+  } @else {
+    <!-- flex, not grid: with a single currency the toggle is hidden and its column goes away. -->
+    <div class="flex h-full gap-8">
+      <app-daily-chart class="min-w-0 flex-1" />
+      <!-- -mt-1 centers it (h-8) on the titles' row (h-6). -->
+      <app-currency-toggle class="-mt-1 self-start" />
+      <app-category-chart class="min-w-0 flex-1" />
+    </div>
+  }
+</div>

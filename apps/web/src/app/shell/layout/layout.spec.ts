@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { AgCharts } from 'ag-charts-angular';
 import { CategoryChart } from '../../summary/category-chart/category-chart';
+import { DailyChart } from '../../summary/daily-chart/daily-chart';
 
 import { Layout } from './layout';
 
@@ -14,6 +15,10 @@ describe('Layout', () => {
 
   beforeEach(async () => {
     TestBed.overrideComponent(CategoryChart, {
+      remove: { imports: [AgCharts] },
+      add: { schemas: [CUSTOM_ELEMENTS_SCHEMA] },
+    });
+    TestBed.overrideComponent(DailyChart, {
       remove: { imports: [AgCharts] },
       add: { schemas: [CUSTOM_ELEMENTS_SCHEMA] },
     });

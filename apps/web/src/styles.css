@@ -117,6 +117,13 @@
   --text-3xl: 2.125rem; /* 34px */
 }
 
+/* static: Tailwind drops the theme variables that no class uses, and these are only read by AG Charts. */
+@theme static {
+  /* Bar chart (design system: "Charts" > "Barras"): every bar, and the day with the highest total. 3.27:1 on surface. */
+  --color-chart-bar: color-mix(in srgb, var(--color-primary) 70%, var(--color-bg-surface));
+  --color-chart-bar-strong: var(--color-primary);
+}
+
 /* Dark theme (design system: "Tema oscuro", B.5). Same token names; only the values change. data-theme is set on
    <html> by the inline script in index.html (before Angular starts, so light never flashes) and by the user menu.
    Unlayered and after @theme, so it wins over Tailwind's theme layer. Contrast ratios are in the design system. */
@@ -165,6 +172,11 @@
   --color-danger-border: #7f2a35;
   --color-warning: #fbbf24;
   --color-warning-soft: #3a2e12;
+
+  /* Mixed from primary-text, the lighter blue of this theme: 3.16:1 on surface. */
+  --color-chart-bar: color-mix(in srgb, var(--color-primary-text) 60%, var(--color-bg-surface));
+  --color-chart-bar-strong: var(--color-primary-text);
+
   /* success-strong, success-text and danger-strong keep their light values: fills with white text. */
 
   /* Category tones (badge, avatar, pills): lighter text and a fill mixed with the dark surface. */

@@ -2,8 +2,17 @@ const amountFormatters = {
   ARS: new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }),
   USD: new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'USD' }),
 };
+const shortAmountFormatters = {
+  ARS: new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', notation: 'compact' }),
+  USD: new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'USD', notation: 'compact' }),
+};
 const dateFormatter = new Intl.DateTimeFormat('en', {
   dateStyle: 'medium',
+  timeZone: 'America/Argentina/Buenos_Aires',
+});
+const shortDateFormatter = new Intl.DateTimeFormat('en', {
+  month: 'short',
+  day: 'numeric',
   timeZone: 'America/Argentina/Buenos_Aires',
 });
 const dateTimeFormatter = new Intl.DateTimeFormat('en', {
@@ -22,6 +31,12 @@ const isoDayFormatter = new Intl.DateTimeFormat('en-CA', {
 // 1234.5, 'USD' -> "US$ 1.234,50"
 export function formatAmount(amount: number | string, currency: 'ARS' | 'USD'): string {
   return amountFormatters[currency].format(Number(amount));
+}
+
+// 30000, 'ARS' -> "$30 k"
+// 1200000, 'USD' -> "US$1,2 M"
+export function formatShortAmount(amount: number, currency: 'ARS' | 'USD'): string {
+  return shortAmountFormatters[currency].format(amount).replace('K', 'k');
 }
 
 // 66.67 -> "67%"
@@ -44,6 +59,11 @@ export function formatDateTime(date: string): string {
 // '2026-11-05' (value of an <input type="date">) -> "Nov 5, 2026"
 export function formatCalendarDate(date: string): string {
   return formatDate(`${date}T00:00:00-03:00`);
+}
+
+// '2026-11-05' -> "Nov 5"
+export function formatShortCalendarDate(date: string): string {
+  return shortDateFormatter.format(new Date(`${date}T00:00:00-03:00`));
 }
 
 // '2026-11-06T01:00:00.000Z' -> "2026-11-05" (day in Argentina, the format an <input type="date"> expects)

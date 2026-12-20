@@ -388,10 +388,12 @@ Cómo se siente la app al usarla, en base a cinco principios: percepción entre 
   - Decisión (2026-10-13): dentro del Hito 1 solo la card "Gasto mensual" es real (incluida la comparación vs. mes anterior, que se calcula con gastos); las otras tres son placeholders etiquetados hasta la Epic E. La US D.1.1 se considera cerrada para el hito cuando la card real y los placeholders estén, y se reabre al construir la Epic E.
 
 ### Feature D.2 — Gráfico "Gastos en el tiempo"
-- ⬜ **US D.2.1**: Como usuario, quiero un gráfico de barras de gastos mensuales con un selector de rango (últimos 3/6/10 meses).
+- ✅ **US D.2.1**: Como usuario, quiero un gráfico de barras de gastos mensuales con un selector de rango (últimos 3/6/10 meses).
   - ~~AC: Cambiar el selector recalcula y re-renderiza el gráfico. Librería de charting — decisión pendiente al llegar a esta fase.~~
   - **Reformulada 2026-12-18 (referencia del usuario):** el gráfico muestra los **gastos por día** del mes de la página. Diseño en design-system.md, "Charts". Se calcula con los gastos ya cargados.
+  - **Cierre 2026-12-20:** implementada en `summary/daily-chart`, en la misma card que la dona (`summary/expenses-charts`) y con un solo control ARS | USD para los dos gráficos. La barra más alta lleva su monto arriba; las demás lo muestran al pasar el mouse.
   - **Para después:** un selector Day | Month, donde Month muestre los últimos 6 meses (necesita un endpoint).
+  - **Pendiente:** el gráfico recibe foco con Tab, igual que la dona. Va con accesibilidad (B.7).
 
 ### Feature D.3 — Gráfico "Gastos por categoría"
 - ✅ **US D.3.1**: Como usuario, quiero un gráfico de dona con el desglose por categoría y un selector de período (este mes/mes anterior/histórico).
@@ -402,7 +404,6 @@ Cómo se siente la app al usarla, en base a cinco principios: percepción entre 
   - **Cierre 2026-12-19:** implementada en `summary/category-chart`. La dona muestra todas las categorías, con el `CategoryBadge` al pasar el mouse; la lista, hasta 6 filas (las 5 mayores y "N more"). Total con centavos en el centro. Control ARS | USD solo si el mes tiene las dos monedas; arranca en la que tiene más gastos. Estados de carga, vacío y error con "Try again". Verificado en el navegador con respuestas simuladas.
   - **Pendiente:**
     - La dona recibe foco con Tab aunque va con `aria-hidden` (`keyboard.enabled: false` no alcanza). Va con accesibilidad (B.7).
-    - Al guardar o borrar un gasto, la moneda elegida a mano puede volver a la inicial (sin probar en la app).
 
 
 ---

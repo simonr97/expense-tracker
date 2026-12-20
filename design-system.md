@@ -316,6 +316,8 @@ Tema **sutil con superficies violeta/púrpura**, no un cambio de blanco a negro.
 | `danger-border` | `#FECACA` | `#7F2A35` | |
 | `warning` | `#F59E0B` | `#FBBF24` | 10,05:1 |
 | `warning-soft` | `#FEF3C7` | `#3A2E12` | text-primary encima 11,85:1 |
+| `chart-bar` (barras de los gráficos) | `primary` 70% + `bg-surface` | `primary-text` 60% + `bg-surface` | surface 3,16:1 |
+| `chart-bar-strong` (la barra más alta) | `primary` | `primary-text` | surface 6,39:1 |
 
 `--color-cat-*` no tienen versión oscura todavía: ningún template los usa (los colores de categoría salen de la base). Quedan reservados para los gráficos de categorías (ver "Categorías — paleta fija"); su versión oscura se define al construirlos.
 
@@ -338,7 +340,7 @@ Peor caso de la paleta: marrón `#92400E`, 5,08:1; el resto entre 5,85 y 7,47:1;
 ### Fuera del `@theme`
 - **AG Grid:** el tema lee los tokens como `var(--color-…)` (AG Grid pasa el texto tal cual al CSS), así la grilla cambia sola: backgroundColor `bg-surface`, chromeBackgroundColor `bg-surface-soft`, borderColor `border-light`, rowHoverColor `bg-hover`, selectedRowBackgroundColor `primary-selected`, foregroundColor `text-primary`. En oscuro quedan `#1E1B2E`, `#252238`, `#2E2B45`, `#2A2742`, `#1B3359` y `#F2F1F8`.
 - **Banda del mes:** sin fondos internos; íconos de income `success`, de expenses `danger` y de Net `primary-text`. Sin tiles.
-- **Gráficos (AG Charts):** barra inactiva `#2D4573` (1,77:1 contra surface: énfasis bajo, como en claro), activa `#4DA3FF` (6,39:1), líneas de grilla `#2E2B45`, tooltip `#2A2742` con borde `#433F63`, área de línea de `rgba(77,163,255,.28)` a `rgba(77,163,255,.02)`, centro del donut en `text-primary`.
+- **Gráficos (AG Charts):** barras `chart-bar` y `chart-bar-strong` (ver "Charts"), líneas de grilla `#2E2B45`, tooltip `#2A2742` con borde `#433F63`, área de línea de `rgba(77,163,255,.28)` a `rgba(77,163,255,.02)`, centro del donut en `text-primary`.
 - **Tab bar mobile:** `rgba(30,27,46,.92)` con blur, borde superior `#2E2B45`.
 - **Botón de Google** *(verificado 2026-12-17)*: Google lo dibuja en un iframe; con la página en `color-scheme: dark` el navegador le pinta un fondo blanco opaco alrededor. El contenedor lleva `scheme-light` (`color-scheme: light`) y el recuadro desaparece; el botón `filled_blue` se ve bien sobre el fondo oscuro, no hace falta cambiar de tema.
 
@@ -590,15 +592,15 @@ acciones:   Cancel (secundario) a la izquierda, Create (primario) a la derecha, 
 - Las validaciones y sus mensajes salen del código (por ejemplo `min 0.01`), no de los mockups.
 
 ## Charts
-*(2026-12-13)* Librería: **AG Charts Community**. Un gráfico nunca mezcla monedas: control segmentado chico ARS | USD en la cabecera del gráfico, por defecto la moneda con más movimientos del período. El control aparece solo si el mes tiene gastos en las dos. Los dos gráficos comparten la moneda elegida: cambiarla en uno cambia el otro.
+*(2026-12-13)* Librería: **AG Charts Community**. Un gráfico nunca mezcla monedas: control segmentado chico ARS | USD, por defecto la moneda con más movimientos del período. El control aparece solo si el mes tiene gastos en las dos. **Uno solo para los dos gráficos** *(2026-12-19, pedido del usuario; antes, uno en cada cabecera)*: la moneda elegida vale para ambos, se mantiene al guardar o borrar un gasto y vuelve a la inicial al cambiar de mes.
 
-**Ubicación** *(2026-12-18)*: fila entre la banda del mes y la grilla, con dos cards iguales: barras a la izquierda y dona a la derecha. Mientras haya un solo gráfico, ocupa la fila entera. Alto de la card: 16rem. Medido en un prototipo: la grilla queda con 9 filas a la vista en 1920×1080 y casi 4 en 1366×768.
+**Una sola card para los dos gráficos** *(2026-12-19, pedido del usuario; antes, dos cards iguales)*: fila entre la banda del mes y la grilla, barras a la izquierda y dona a la derecha, con el mismo ancho. El selector de moneda va en una columna propia entre los dos, arriba, a la altura de los títulos; con una sola moneda la columna desaparece y los gráficos ocupan ese lugar. Card `h-64 rounded-lg border border-border-light bg-bg-surface p-8 shadow-xs`, separación `gap-8`. Los gráficos no llevan borde ni fondo propios. **Error:** un solo aviso para toda la card, "Couldn't load the expense charts.", con "Try again", como en la banda del mes.
 
 **Colores en los dos temas** *(2026-12-18)*: AG Charts acepta variables CSS desde la versión 14, así que los gráficos leen los tokens con `var(--color-…)`, como la grilla, y cambian solos con el tema.
 
 ### Dona: gastos por categoría *(diseño 2026-12-18, implementado 2026-12-19 en `summary/category-chart`)*
 ```
-                  Expenses by category   [ ARS | USD ]
+                  Expenses by category
      _____        ● Food             46%   $ 48.000,00
    /       \      ● Transport        21%   $ 22.300,00
   $ 104.300,00    ● Home             14%   $ 15.000,00
@@ -606,9 +608,9 @@ acciones:   Cancel (secundario) a la izquierda, Create (primario) a la derecha, 
                   ● Pets              6%    $ 6.000,00
                   ● 3 more            4%    $ 4.000,00
 ```
-- **Misma familia que la banda del mes:** card `@container h-64 rounded-lg border border-border-light bg-bg-surface p-8 shadow-xs` (`p-8` = el `p-4` de la banda más el `p-4` de sus celdas, así los títulos arrancan igual); encabezado `h-6` con ícono de 20px (`chart-pie`, `text-primary-text`) y título `text-sm font-semibold`; mismos textos de vacío y error y mismas barras de carga. Las barras por día usan lo mismo, con `chart-column`.
-- **Disposición:** la dona a la izquierda, usando todo el alto interno de la card (`h-48 w-48`, 12rem, agujero al 75%); a la derecha, título, selector de moneda y lista. Con el título arriba de todo, la dona quedaba más chica y el total no entraba en el centro.
-- **Card angosta** (menos de 30rem, por ejemplo con el detalle abierto en 1366×768): se oculta la dona y queda la lista, que tiene toda la información.
+- **Misma familia que la banda del mes:** `p-8` en la card (= el `p-4` de la banda más el `p-4` de sus celdas, así los títulos arrancan igual); encabezado `h-6` con ícono de 20px (`chart-pie`, `text-primary-text`) y título `text-sm font-semibold`; mismos textos de vacío y error y mismas barras de carga. Las barras por día usan lo mismo, con `chart-column`.
+- **Disposición:** la dona a la izquierda, usando todo el alto interno de la card (`h-48 w-48`, 12rem, agujero al 75%); a la derecha, título y lista. Con el título arriba de todo, la dona quedaba más chica y el total no entraba en el centro.
+- **Gráfico angosto** (menos de 30rem, por ejemplo con el detalle abierto en 1366×768): se oculta la dona y queda la lista, que tiene toda la información.
 - **Relleno liso**, sin degradado ni textura.
 - **Período:** el mes de la página. Sin selector propio: dos meses distintos en la misma pantalla se prestan a confusión.
 - **La lista es la que se lee; la dona da la proporción.** La lista va siempre a la vista, ordenada de mayor a menor, con nombre, porcentaje y monto. No alcanza con los colores: en la paleta hay pares casi iguales (emerald y teal; violet y fuchsia para quien no distingue bien el rojo), y dos categorías pueden tener el mismo color.
@@ -619,14 +621,16 @@ acciones:   Cancel (secundario) a la izquierda, Create (primario) a la derecha, 
 - **Porcentajes:** enteros; menos de 1 se muestra "<1%".
 - **Todos los gastos del mes cuentan**, también los Pending, igual que en Total expenses: los dos totales tienen que coincidir.
 - **Accesibilidad:** la lista es una lista real (`<ul>`). El gráfico repite lo mismo, así que va con `aria-hidden` y fuera del recorrido con teclado.
-- **Estados:** carga, un anillo y barras grises; vacío, "No expenses this month"; error, un aviso con "Try again".
+- **Estados:** carga, un anillo y barras grises; vacío, "No expenses this month"; error, el aviso de la card.
 
-### Barras: gastos por día *(diseño 2026-12-18 a partir de una referencia del usuario; sin implementar)*
+### Barras: gastos por día *(diseño 2026-12-18 a partir de una referencia del usuario; implementado 2026-12-20 en `summary/daily-chart`)*
 - **Una barra por día** del mes de la página. Los días sin gastos quedan vacíos.
-- **Un solo tono para todas las barras** y uno más fuerte para **el día de mayor gasto**, que lleva su monto arriba. El tono no significa nada más: los demás montos se ven al pasar el mouse.
-- **Colores:** en claro, barras `color-mix(primary 70%, bg-surface)` (3,27:1) y destacada `primary`. En oscuro, barras `color-mix(primary-text 60%, bg-surface)` (3,16:1) y destacada `primary-text`. Reemplaza `#CFE3FF`, que daba 1,31:1 y no llegaba al 3:1 que pide este documento para gráficos.
-- **Ejes:** etiquetas en los días 1, 5, 10, 15, 20, 25 y 30; montos abreviados (`$ 400k`, `$ 1,2M`) con no más de 4 líneas de guía, lisas y en `border-light`. Sin líneas verticales.
+- **Un solo tono para todas las barras** y uno más fuerte para **el día de mayor gasto**, que lleva su monto arriba. El tono no significa nada más: los demás montos se ven al pasar el mouse. Si dos días empatan, los dos van en el tono fuerte y el monto va solo en el primero. El monto no se corta ni pisa el eje: el gráfico deja lugar arriba y a la derecha, y separa las etiquetas del eje Y si la barra más alta es de los días 1 a 4 *(2026-12-19)*.
+- **Colores** *(tokens agregados 2026-12-19)*: barras `--color-chart-bar` y destacada `--color-chart-bar-strong`. En claro, `color-mix(primary 70%, bg-surface)` (3,27:1) y `primary`. En oscuro, `color-mix(primary-text 60%, bg-surface)` (3,16:1) y `primary-text`. Reemplaza `#CFE3FF`, que daba 1,31:1 y no llegaba al 3:1 que pide este documento para gráficos.
+- **Al pasar el mouse por una barra** *(2026-12-19)*: un cartel chico con el día y el monto con centavos, "Nov 12 · $ 8.300,00". Los días sin gastos no muestran nada. Va arriba del puntero y lo sigue, como el de la dona: `bg-surface`, borde `border-medium`, `rounded-sm shadow-md`, `text-label font-medium`. La barra responde hasta 6px alrededor, porque al lado de un día muy alto las demás miden 1 o 2px.
+- **Ejes:** etiquetas en los días 1, 5, 10, 15, 20, 25 y 30; montos abreviados con `formatShortAmount` (`$400 k`, `$1,2 M`) *(2026-12-19: es el formato del navegador para Argentina; antes `$ 400k`)*, con no más de 4 líneas de guía, lisas y en `border-light`. Textos en `text-secondary`. Los dos colores van puestos a mano: los que trae AG Charts no cambian con el tema. Sin líneas verticales.
 - **Accesibilidad:** `role="img"` con un resumen ("Highest day: Nov 10, $ 45.000,00"). El detalle por día está en la grilla.
+- **Estados** *(2026-12-20)*: los mismos de la dona. Carga, barras grises con `animate-pulse`; vacío, "No expenses this month" en lugar de los ejes; error, el aviso de la card.
 
 ### Líneas
 - **Line**: línea `primary` (`#0064C8`), área bajo la curva `linear-gradient(to bottom, rgba(0,100,200,0.22), rgba(0,100,200,0.02))`, puntos `primary` con borde blanco 3px.
@@ -652,7 +656,7 @@ Columnas objetivo: Date, Merchant, Category, Account, Amount (alineado a la dere
 **Status: pastilla en los dos estados** *(2026-12-17)*: la celda muestra `StatusBadge` para Completed y Pending. Se probó marcar solo Pending (critique F5: la pastilla verde en cada fila era ruido) y se descartó por ahora: la celda vacía se leía como dato faltante. Alternativa pendiente de decidir: Completed como texto `text-text-tertiary` sin pastilla.
 **Alto de la grilla según sus filas** *(2026-12-17, critique F7; reemplaza "ocupa todo lo que sobra")*: con pocos gastos, la card se estiraba hasta el fondo y quedaba una losa blanca vacía. Ahora la grilla mide `encabezado + filas × alto de fila` (con un mínimo de **4 filas**, para que el aviso de carga o de "sin gastos" tenga lugar, y `1rem` de margen por si aparece la barra de scroll horizontal), calculado en rem con los mismos valores del tema. **Tope:** lo que sobra de la columna central; si las filas no entran, la card se achica a ese alto (`min-h-0` en host, card y `ag-grid-angular`) y AG Grid scrollea por dentro como antes. Debajo de una grilla corta se ve el canvas.
 **Grilla vacía** *(2026-12-17, polish)*: el aviso de AG Grid dice "No expenses this month" (`localeText.noRowsToShow`), igual que la banda; no el "No Rows To Show" por defecto.
-**Error al cargar la grilla** *(2026-12-19)*: si falla el pedido de gastos, la card queda en su lugar y, en vez de la tabla, muestra una línea: ícono `circle-alert` en `text-danger` (20px, `aria-hidden`) y "Couldn't load the expenses." en `text-sm font-medium text-text-primary`, igual que el aviso de la dona. Antes decía "No expenses this month", que era falso. **Sin "Try again" ni `role="alert"`:** la dona, justo arriba, usa el mismo pedido; su botón recarga las dos y su aviso ya se anuncia al lector de pantalla. Si la grilla se muestra alguna vez sin la dona, necesita los suyos.
+**Error al cargar la grilla** *(2026-12-19)*: si falla el pedido de gastos, la card queda en su lugar y, en vez de la tabla, muestra una línea: ícono `circle-alert` en `text-danger` (20px, `aria-hidden`) y "Couldn't load the expenses." en `text-sm font-medium text-text-primary`, igual que el aviso de los gráficos. Antes decía "No expenses this month", que era falso. **Sin "Try again" ni `role="alert"`:** la card de los gráficos, justo arriba, usa el mismo pedido; su botón recarga todo y su aviso ya se anuncia al lector de pantalla. Si la grilla se muestra alguna vez sin los gráficos, necesita los suyos.
 **Amount con `minWidth: 160`** *(2026-12-17, D8)*: AG Grid corta con "…" lo que no entra, y `US$ 1.234.567,89` no entra en el `minWidth: 120` por defecto. Con 160 la grilla scrollea antes de cortar un monto.
 
 ## Mobile
